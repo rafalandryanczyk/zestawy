@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Składanie zestawu: felga + opona</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 2rem auto;
+            max-width: 1200px;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .upload-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-card {
+            background: white;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-card:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .upload-card input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .canvas-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        #canvasWrap {
+            position: relative;
+            display: inline-block;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        canvas {
+            border: none;
+        }
+
+
+        .controls-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .control-group {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-outline-primary {
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: #667eea;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .form-select,
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .upload-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 255, 0, 0.8);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .upload-card.has-file {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .upload-card.has-file .upload-status {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <div class="header-section">
+                <h1><i class="bi bi-gear-fill me-3"></i>Składanie zestawu</h1>
+                <p>Łączenie opon i felg z możliwością dodania marki</p>
+            </div>
+
+            <div class="p-4">
+                <div class="upload-section">
+                    <h3 class="mb-4"><i class="bi bi-cloud-upload me-2"></i>Wybierz pliki</h3>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="upload-card">
+                                <input type="file" id="oponaInput" accept="image/*">
+                                <div class="upload-status">Załadowano</div>
+                                <div class="upload-icon">
+                                    <i class="bi bi-circle"></i>
+                                </div>
+                                <h5>Opona</h5>
+                                <p class="text-muted mb-0">Przeciągnij lub kliknij aby wybrać</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="upload-card">
+                                <input type="file" id="felgaInput" accept="image/*">
+                                <div class="upload-status">Załadowano</div>
+                                <div class="upload-icon">
+                                    <i class="bi bi-disc"></i>
+                                </div>
+                                <h5>Felga</h5>
+                                <p class="text-muted mb-0">Przeciągnij lub kliknij aby wybrać</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="upload-card">
+                                <input type="file" id="markaInput" accept="image/*">
+                                <div class="upload-status">Załadowano</div>
+                                <div class="upload-icon">
+                                    <i class="bi bi-badge-tm"></i>
+                                </div>
+                                <h5>Marka <span class="badge bg-secondary">Opcjonalnie</span></h5>
+                                <p class="text-muted mb-0">Przeciągnij lub kliknij aby wybrać</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="canvas-section">
+                    <h3 class="mb-4"><i class="bi bi-easel me-2"></i>Podgląd zestawu</h3>
+                    <div id="canvasWrap">
+                        <canvas id="zestaw" width="600" height="600"></canvas>
+                    </div>
+                </div>
+
+                <div class="controls-section">
+                    <h3 class="mb-4"><i class="bi bi-sliders me-2"></i>Ustawienia eksportu</h3>
+
+                    <div class="row g-3">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <label for="exportScale" class="form-label fw-semibold">
+                                    <i class="bi bi-zoom-in me-1"></i>Jakość eksportu
+                                </label>
+                                <select id="exportScale" class="form-select">
+                                    <option value="2">Niska</option>
+                                    <option value="3" selected>Wysoka</option>
+                                    <option value="4">Bardzo wysoka</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <label for="exportSize" class="form-label fw-semibold">
+                                    <i class="bi bi-aspect-ratio me-1"></i>Rozmiar eksportu
+                                </label>
+                                <select id="exportSize" class="form-select">
+                                    <option value="1200" selected>Allegro miniatura (1200 x 1200)</option>
+                                    <option value="600">600 x 600</option>
+                                    <option value="800">800 x 800</option>
+                                    <option value="1600">1600 x 1600</option>
+                                    <option value="custom">Własny rozmiar</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <label for="bgColor" class="form-label fw-semibold">
+                                    <i class="bi bi-palette me-1"></i>Kolor tła
+                                </label>
+                                <input type="color" id="bgColor" value="#ffffff"
+                                    class="form-control form-control-color">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2" id="customSizeGroup" style="display:none;">
+                        <div class="col-md-6">
+                            <div class="control-group">
+                                <label for="exportWidth" class="form-label fw-semibold">Szerokość (px)</label>
+                                <input type="number" id="exportWidth" class="form-control" min="1" value="1200">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="control-group">
+                                <label for="exportHeight" class="form-label fw-semibold">Wysokość (px)</label>
+                                <input type="number" id="exportHeight" class="form-control" min="1" value="1200">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-6 col-lg-3">
+                            <div class="control-group">
+                                <div class="form-check">
+                                    <input type="checkbox" id="toggleGrid" class="form-check-input">
+                                    <label for="toggleGrid" class="form-check-label fw-semibold">
+                                        <i class="bi bi-grid me-1"></i>Pokaż siatkę pomocniczą
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6 col-lg-4">
+                            <button id="saveBtn" class="btn btn-primary w-100">
+                                <i class="bi bi-download me-2"></i>Zapisz jako PNG
+                            </button>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <button id="saveTemplateBtn" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-file-earmark-arrow-down me-2"></i>Zapisz szablon
+                            </button>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="position-relative">
+                                <input type="file" id="loadTemplateInput" accept="application/json"
+                                    class="form-control opacity-0">
+                                <label for="loadTemplateInput"
+                                    class="btn btn-outline-secondary w-100 position-absolute top-0 start-0 d-flex align-items-center justify-content-center">
+                                    <i class="bi bi-file-earmark-arrow-up me-2"></i>Wczytaj szablon
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const canvas = new fabric.Canvas('zestaw');
+        let oponaImg, felgaImg, markaImg;
+        let currentTemplate = null;
+        const defaultTemplate = { "canvas": { "width": 600, "height": 600 }, "opona": { "centerX": 0.2943573504983389, "centerY": 0.5096293604651163, "widthNorm": 0.4824024086378737, "angle": 0 }, "felga": { "centerX": 0.6450944767441862, "centerY": 0.5088818521594682, "widthNorm": 0.3928675249169436, "angle": 0 }, "marka": { "centerX": 0.9008058554817273, "centerY": 0.10251640365448489, "widthNorm": 0.15820971760797325, "angle": 0 } };
+        currentTemplate = defaultTemplate;
+        const bgInput = document.getElementById('bgColor');
+        if (bgInput) {
+            canvas.setBackgroundColor(bgInput.value || '#ffffff', canvas.renderAll.bind(canvas));
+            bgInput.addEventListener('input', function (e) {
+                const color = e.target.value || '#ffffff';
+                canvas.setBackgroundColor(color, canvas.renderAll.bind(canvas));
+            });
+        }
+
+        let gridOverlay = null;
+        const toggleGrid = document.getElementById('toggleGrid');
+
+        function createGridOverlay() {
+            if (gridOverlay) {
+                canvas.remove(gridOverlay);
+            }
+
+            const gridCanvas = document.createElement('canvas');
+            gridCanvas.width = canvas.width;
+            gridCanvas.height = canvas.height;
+            const gridCtx = gridCanvas.getContext('2d');
+
+            const w = gridCanvas.width;
+            const h = gridCanvas.height;
+            const step = 50;
+
+            gridCtx.strokeStyle = 'rgba(0,0,0,0.1)';
+            gridCtx.lineWidth = 1;
+            for (let x = 0; x <= w; x += step) {
+                gridCtx.beginPath();
+                gridCtx.moveTo(x + 0.5, 0);
+                gridCtx.lineTo(x + 0.5, h);
+                gridCtx.stroke();
+            }
+            for (let y = 0; y <= h; y += step) {
+                gridCtx.beginPath();
+                gridCtx.moveTo(0, y + 0.5);
+                gridCtx.lineTo(w, y + 0.5);
+                gridCtx.stroke();
+            }
+
+            gridCtx.strokeStyle = 'rgba(0,0,0,0.25)';
+            gridCtx.lineWidth = 1.5;
+            gridCtx.beginPath();
+            gridCtx.moveTo(w / 2 + 0.5, 0);
+            gridCtx.lineTo(w / 2 + 0.5, h);
+            gridCtx.stroke();
+            gridCtx.beginPath();
+            gridCtx.moveTo(0, h / 2 + 0.5);
+            gridCtx.lineTo(w, h / 2 + 0.5);
+            gridCtx.stroke();
+
+            fabric.Image.fromURL(gridCanvas.toDataURL(), function (img) {
+                gridOverlay = img;
+                gridOverlay.set({
+                    left: 0,
+                    top: 0,
+                    selectable: false,
+                    evented: false,
+                    excludeFromExport: false
+                });
+                canvas.add(gridOverlay);
+                canvas.sendToBack(gridOverlay);
+                canvas.renderAll();
+            });
+        }
+
+        if (toggleGrid) {
+            toggleGrid.addEventListener('change', function (e) {
+                if (e.target.checked) {
+                    createGridOverlay();
+                } else if (gridOverlay) {
+                    canvas.remove(gridOverlay);
+                    gridOverlay = null;
+                    canvas.renderAll();
+                }
+            });
+        }
+
+        const sizeSelect = document.getElementById('exportSize');
+        const customSizeGroup = document.getElementById('customSizeGroup');
+        const exportWidthInput = document.getElementById('exportWidth');
+        const exportHeightInput = document.getElementById('exportHeight');
+        if (sizeSelect && customSizeGroup) {
+            sizeSelect.addEventListener('change', function (e) {
+                customSizeGroup.style.display = e.target.value === 'custom' ? 'flex' : 'none';
+            });
+        }
+
+        function loadImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                fabric.Image.fromURL(e.target.result, function (img) {
+                    callback(img);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('oponaInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const uploadCard = e.target.closest('.upload-card');
+            uploadCard.classList.add('has-file');
+            loadImage(file, function (img) {
+                if (oponaImg) canvas.remove(oponaImg);
+                oponaImg = img;
+                oponaImg.set({
+                    selectable: true,
+                    hasControls: true,
+                    hasBorders: true
+                });
+                oponaImg.scaleToWidth(canvas.width);
+                oponaImg.set({
+                    left: canvas.width / 2 - oponaImg.getScaledWidth() / 2,
+                    top: canvas.height / 2 - oponaImg.getScaledHeight() / 2
+                });
+                canvas.add(oponaImg);
+                canvas.sendToBack(oponaImg);
+                canvas.setActiveObject(oponaImg);
+                applyTemplateIfAvailable('opona');
+                canvas.renderAll();
+            });
+        });
+
+        document.getElementById('felgaInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const uploadCard = e.target.closest('.upload-card');
+            uploadCard.classList.add('has-file');
+            loadImage(file, function (img) {
+                if (felgaImg) canvas.remove(felgaImg);
+                felgaImg = img;
+                felgaImg.scale(0.6);
+                felgaImg.set({
+                    left: canvas.width / 2 - felgaImg.getScaledWidth() / 2,
+                    top: canvas.height / 2 - felgaImg.getScaledHeight() / 2,
+                    selectable: true,
+                    hasControls: true,
+                    hasBorders: true
+                });
+                canvas.add(felgaImg);
+                canvas.bringToFront(felgaImg);
+                canvas.setActiveObject(felgaImg);
+                applyTemplateIfAvailable('felga');
+                canvas.renderAll();
+            });
+        });
+
+        document.getElementById('markaInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const uploadCard = e.target.closest('.upload-card');
+            uploadCard.classList.add('has-file');
+            loadImage(file, function (img) {
+                if (markaImg) canvas.remove(markaImg);
+                markaImg = img;
+                markaImg.scale(0.3);
+                markaImg.set({
+                    left: canvas.width / 2 - markaImg.getScaledWidth() / 2,
+                    top: canvas.height / 2 - markaImg.getScaledHeight() / 2,
+                    selectable: true,
+                    hasControls: true,
+                    hasBorders: true
+                });
+                canvas.add(markaImg);
+                canvas.bringToFront(markaImg);
+                canvas.setActiveObject(markaImg);
+                applyTemplateIfAvailable('marka');
+                canvas.renderAll();
+            });
+        });
+
+        document.getElementById('saveBtn').addEventListener('click', function () {
+            if (!oponaImg || !felgaImg) {
+                alert('Aby zapisać obraz, dodaj oponę i felgę.');
+                return;
+            }
+            const scaleInput = document.getElementById('exportScale');
+            const sizeSelect = document.getElementById('exportSize');
+            const exportWidthInput = document.getElementById('exportWidth');
+            const exportHeightInput = document.getElementById('exportHeight');
+            let targetW, targetH;
+            if (sizeSelect && sizeSelect.value === 'custom') {
+                targetW = Math.max(1, parseInt(exportWidthInput && exportWidthInput.value ? exportWidthInput.value : '1200', 10));
+                targetH = Math.max(1, parseInt(exportHeightInput && exportHeightInput.value ? exportHeightInput.value : '1200', 10));
+            } else {
+                const side = Math.max(1, parseInt(sizeSelect && sizeSelect.value ? sizeSelect.value : String(canvas.width), 10));
+                targetW = side;
+                targetH = side;
+            }
+            const qualityMult = Math.max(1, parseFloat(scaleInput && scaleInput.value ? scaleInput.value : '1')) || 1;
+            const baseMult = Math.max(targetW / canvas.width, targetH / canvas.height);
+            const combinedMult = baseMult * qualityMult;
+            const largeDataURL = canvas.toDataURL({
+                format: 'png',
+                quality: 1.0,
+                multiplier: combinedMult
+            });
+            const tmpImg = new Image();
+            tmpImg.onload = function () {
+                const out = document.createElement('canvas');
+                out.width = targetW;
+                out.height = targetH;
+                const ctx = out.getContext('2d');
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                const bg = (document.getElementById('bgColor') && document.getElementById('bgColor').value) ? document.getElementById('bgColor').value : '#ffffff';
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, out.width, out.height);
+                const scale = Math.min(out.width / tmpImg.width, out.height / tmpImg.height);
+                const drawW = tmpImg.width * scale;
+                const drawH = tmpImg.height * scale;
+                const dx = (out.width - drawW) / 2;
+                const dy = (out.height - drawH) / 2;
+                ctx.drawImage(tmpImg, dx, dy, drawW, drawH);
+                const finalURL = out.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.href = finalURL;
+                link.download = 'zestaw-felga-opona-' + targetW + 'x' + targetH + '.png';
+                link.click();
+            };
+            tmpImg.src = largeDataURL;
+        });
+
+        function getTemplateForImage(img) {
+            const centerX = (img.left + img.getScaledWidth() / 2) / canvas.width;
+            const centerY = (img.top + img.getScaledHeight() / 2) / canvas.height;
+            const widthNorm = img.getScaledWidth() / canvas.width;
+            const angle = img.angle || 0;
+            return { centerX, centerY, widthNorm, angle };
+        }
+
+        function buildTemplate() {
+            const tpl = { canvas: { width: canvas.width, height: canvas.height } };
+            if (oponaImg) tpl.opona = getTemplateForImage(oponaImg);
+            if (felgaImg) tpl.felga = getTemplateForImage(felgaImg);
+            if (markaImg) tpl.marka = getTemplateForImage(markaImg);
+            return tpl;
+        }
+
+        function applyTemplateToImage(img, data) {
+            if (!img || !data) return;
+            const scale = (data.widthNorm * canvas.width) / img.width;
+            const targetW = img.width * scale;
+            const targetH = img.height * scale;
+            img.set({
+                scaleX: scale,
+                scaleY: scale,
+                left: data.centerX * canvas.width - targetW / 2,
+                top: data.centerY * canvas.height - targetH / 2,
+                angle: data.angle || 0
+            });
+            img.setCoords();
+        }
+
+        function applyTemplateIfAvailable(kind) {
+            if (!currentTemplate) return;
+            if (kind === 'opona') applyTemplateToImage(oponaImg, currentTemplate.opona);
+            if (kind === 'felga') applyTemplateToImage(felgaImg, currentTemplate.felga);
+            if (kind === 'marka') applyTemplateToImage(markaImg, currentTemplate.marka);
+            canvas.requestRenderAll();
+        }
+
+        document.getElementById('saveTemplateBtn').addEventListener('click', function () {
+            const tpl = buildTemplate();
+            const blob = new Blob([JSON.stringify(tpl, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'szablon-zestawu.json';
+            link.click();
+            URL.revokeObjectURL(link.href);
+        });
+
+        document.getElementById('loadTemplateInput').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    currentTemplate = parsed;
+                    applyTemplateIfAvailable('opona');
+                    applyTemplateIfAvailable('felga');
+                    applyTemplateIfAvailable('marka');
+                    canvas.renderAll();
+                } catch (err) { }
+            };
+            reader.readAsText(file);
+        });
+    </script>
+</body>
+
+</html>
