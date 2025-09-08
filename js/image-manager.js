@@ -1,0 +1,371 @@
+const ImageManager = {
+    loadImage(file, callback) {
+        if (!file) {
+            console.error('Błąd: Nie wybrano pliku');
+            return;
+        }
+
+        if (!file.type.startsWith('image/')) {
+            alert('Błąd: Wybrany plik nie jest obrazem. Wybierz plik PNG, JPG lub GIF.');
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert('Błąd: Plik jest zbyt duży. Maksymalny rozmiar to 10MB.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = function () {
+            alert('Błąd podczas wczytywania pliku. Spróbuj ponownie.');
+        };
+
+        reader.onload = function (e) {
+            try {
+                fabric.Image.fromURL(e.target.result, function (img) {
+                    if (!img) {
+                        alert('Błąd: Nie udało się wczytać obrazu. Sprawdź czy plik nie jest uszkodzony.');
+                        return;
+                    }
+
+                    img._originalElement = { src: e.target.result };
+                    img.set({
+                        backgroundColor: 'transparent',
+                        fill: 'transparent'
+                    });
+                    callback(img);
+                }, {
+                    crossOrigin: 'anonymous'
+                });
+            } catch (error) {
+                console.error('Błąd podczas przetwarzania obrazu:', error);
+                alert('Błąd podczas przetwarzania obrazu. Spróbuj z innym plikiem.');
+            }
+        };
+        reader.readAsDataURL(file);
+    },
+
+    updateArraysFromCanvas() {
+        state.oponyImgs = [null, null, null, null];
+        state.felgiImgs = [null, null, null, null];
+        state.markaImg = null;
+
+        state.canvas.getObjects().forEach(obj => {
+            if (obj.data && !obj.isAlignmentLine && !obj.excludeFromExport && !obj.isLabel) {
+                if (obj.data.type === 'opona' && obj.data.index >= 0 && obj.data.index < 4) {
+                    state.oponyImgs[obj.data.index] = obj;
+                } else if (obj.data.type === 'felga' && obj.data.index >= 0 && obj.data.index < 4) {
+                    state.felgiImgs[obj.data.index] = obj;
+                } else if (obj.data.type === 'marka') {
+                    state.markaImg = obj;
+                }
+            }
+        });
+    },
+
+    copyElement(elements) {
+        if (!elements || elements.length === 0) {
+            console.log('Copy failed: no elements provided');
+            return;
+        }
+
+        if (elements.length === 1) {
+            const element = elements[0];
+            if (!element || !element.data) {
+                console.log('Copy failed: element or data missing', element);
+                return;
+            }
+
+            const src = element._originalElement ? element._originalElement.src : element.getSrc();
+            if (!src) {
+                console.log('Copy failed: no src available', element);
+                return;
+            }
+
+            const elementData = {
+                type: element.data.type,
+                index: element.data.index,
+                left: element.left,
+                top: element.top,
+                scaleX: element.scaleX,
+                scaleY: element.scaleY,
+                angle: element.angle,
+                src: src
+            };
+
+            if (element.data.type === 'opona') {
+                state.copiedOpona = elementData;
+                state.lastCopiedType = 'opona';
+            } else if (element.data.type === 'felga') {
+                state.copiedFelga = elementData;
+                state.lastCopiedType = 'felga';
+            }
+
+            console.log('Element copied:', elementData);
+            this.showCopyToast(element.data.type);
+        } else {
+            const groupData = {
+                elements: [],
+                bounds: this.getGroupBounds(elements)
+            };
+
+            elements.forEach(element => {
+                if (!element || !element.data) return;
+
+                const src = element._originalElement ? element._originalElement.src : element.getSrc();
+                if (!src) return;
+
+                const elementData = {
+                    type: element.data.type,
+                    index: element.data.index,
+                    left: element.left,
+                    top: element.top,
+                    scaleX: element.scaleX,
+                    scaleY: element.scaleY,
+                    angle: element.angle,
+                    src: src,
+                    relativeLeft: element.left - groupData.bounds.left,
+                    relativeTop: element.top - groupData.bounds.top
+                };
+
+                groupData.elements.push(elementData);
+            });
+
+            state.copiedGroup = groupData;
+            state.lastCopiedType = 'group';
+
+            console.log('Group copied:', groupData);
+            this.showCopyToast('group');
+        }
+    },
+
+    getGroupBounds(elements) {
+        if (elements.length === 0) return { left: 0, top: 0, right: 0, bottom: 0 };
+
+        let minLeft = Infinity, minTop = Infinity, maxRight = -Infinity, maxBottom = -Infinity;
+
+        elements.forEach(element => {
+            const bounds = element.getBoundingRect();
+            minLeft = Math.min(minLeft, bounds.left);
+            minTop = Math.min(minTop, bounds.top);
+            maxRight = Math.max(maxRight, bounds.left + bounds.width);
+            maxBottom = Math.max(maxBottom, bounds.top + bounds.height);
+        });
+
+        return {
+            left: minLeft,
+            top: minTop,
+            right: maxRight,
+            bottom: maxBottom,
+            width: maxRight - minLeft,
+            height: maxBottom - minTop
+        };
+    },
+
+    showCopyToast(type) {
+        const toastElement = document.getElementById('copyToast');
+        const toastBody = toastElement.querySelector('.toast-body');
+
+        let message = '';
+        if (type === 'opona') {
+            message = 'Opona została skopiowana do schowka';
+        } else if (type === 'felga') {
+            message = 'Felga została skopiowana do schowka';
+        } else if (type === 'group') {
+            message = 'Grupa elementów została skopiowana do schowka';
+        }
+
+        toastBody.textContent = message;
+
+        const toast = new bootstrap.Toast(toastElement);
+        toast.show();
+    },
+
+    pasteElement(type) {
+        if (type === 'group' && state.copiedGroup) {
+            this.pasteGroup();
+        } else {
+            let elementData;
+            if (type === 'opona' && state.copiedOpona) {
+                elementData = state.copiedOpona;
+            } else if (type === 'felga' && state.copiedFelga) {
+                elementData = state.copiedFelga;
+            } else {
+                return;
+            }
+
+            fabric.Image.fromURL(elementData.src, function (img) {
+                const newIndex = ImageManager.findNextAvailableIndex(type);
+                if (newIndex === -1) {
+                    alert(`Nie można dodać więcej ${type === 'opona' ? 'opon' : 'felg'}. Maksymalnie 4.`);
+                    return;
+                }
+
+                img._originalElement = { src: elementData.src };
+                img.set({
+                    left: elementData.left + 20,
+                    top: elementData.top + 20,
+                    scaleX: elementData.scaleX,
+                    scaleY: elementData.scaleY,
+                    angle: elementData.angle,
+                    selectable: true,
+                    hasControls: true,
+                    hasBorders: true,
+                    data: { type: type, index: newIndex }
+                });
+
+                state.canvas.add(img);
+                state.canvas.setActiveObject(img);
+
+                if (type === 'opona') {
+                    state.oponyImgs[newIndex] = img;
+                    state.canvas.sendToBack(img);
+                } else {
+                    state.felgiImgs[newIndex] = img;
+                    state.canvas.bringToFront(img);
+                }
+
+                ElementManager.onElementAdded(type, newIndex);
+                GridAlignment.clearAlignmentLines();
+                state.canvas.renderAll();
+            });
+        }
+    },
+
+    pasteGroup() {
+        if (!state.copiedGroup || !state.copiedGroup.elements) return;
+
+        const offsetX = 20;
+        const offsetY = 20;
+        const newElements = [];
+
+        state.copiedGroup.elements.forEach((elementData, index) => {
+            fabric.Image.fromURL(elementData.src, function (img) {
+                const newIndex = ImageManager.findNextAvailableIndex(elementData.type);
+                if (newIndex === -1) {
+                    console.log(`Nie można dodać więcej ${elementData.type === 'opona' ? 'opon' : 'felg'}. Maksymalnie 4.`);
+                    return;
+                }
+
+                img._originalElement = { src: elementData.src };
+                img.set({
+                    left: state.copiedGroup.bounds.left + elementData.relativeLeft + offsetX,
+                    top: state.copiedGroup.bounds.top + elementData.relativeTop + offsetY,
+                    scaleX: elementData.scaleX,
+                    scaleY: elementData.scaleY,
+                    angle: elementData.angle,
+                    selectable: true,
+                    hasControls: true,
+                    hasBorders: true,
+                    data: { type: elementData.type, index: newIndex }
+                });
+
+                state.canvas.add(img);
+                newElements.push(img);
+
+                if (elementData.type === 'opona') {
+                    state.oponyImgs[newIndex] = img;
+                    state.canvas.sendToBack(img);
+                } else {
+                    state.felgiImgs[newIndex] = img;
+                    state.canvas.bringToFront(img);
+                }
+
+                ElementManager.onElementAdded(elementData.type, newIndex);
+
+                if (newElements.length === state.copiedGroup.elements.length) {
+                    state.canvas.discardActiveObject();
+                    const selection = new fabric.ActiveSelection(newElements, {
+                        canvas: state.canvas,
+                    });
+                    state.canvas.setActiveObject(selection);
+                    GridAlignment.clearAlignmentLines();
+                    state.canvas.renderAll();
+                }
+            });
+        });
+    },
+
+    findNextAvailableIndex(type) {
+        const array = type === 'opona' ? state.oponyImgs : state.felgiImgs;
+        for (let i = 0; i < 4; i++) {
+            if (array[i] === null) {
+                return i;
+            }
+        }
+        return -1;
+    },
+
+    deleteSelectedElement() {
+        if (state.selectedElements.length === 0) return;
+
+        state.selectedElements.forEach(element => {
+            const elementType = element.data ? element.data.type : 'element';
+            const elementIndex = element.data ? element.data.index : null;
+
+            state.canvas.remove(element);
+
+            if (element._originalElement && element._originalElement.src) {
+                if (element._originalElement.src.startsWith('blob:')) {
+                    URL.revokeObjectURL(element._originalElement.src);
+                }
+            }
+
+            if (elementType === 'opona' && elementIndex !== null) {
+                state.oponyImgs[elementIndex] = null;
+                state.tireSizes[elementIndex] = 200;
+            } else if (elementType === 'felga' && elementIndex !== null) {
+                state.felgiImgs[elementIndex] = null;
+                state.rimSizes[elementIndex] = 150;
+            } else if (elementType === 'marka') {
+                state.markaImg = null;
+            }
+
+            element.dispose && element.dispose();
+        });
+
+        state.selectedElements = [];
+        ElementManager.updateTireItemVisibility();
+        ElementManager.updateRimItemVisibility();
+        GridAlignment.clearAlignmentLines();
+        state.canvas.renderAll();
+    },
+
+    moveSelectedElement(direction) {
+        if (state.selectedElements.length === 0) return;
+
+        const moveDistance = 5;
+        let deltaX = 0;
+        let deltaY = 0;
+
+        switch (direction) {
+            case 'ArrowUp':
+                deltaY = -moveDistance;
+                break;
+            case 'ArrowDown':
+                deltaY = moveDistance;
+                break;
+            case 'ArrowLeft':
+                deltaX = -moveDistance;
+                break;
+            case 'ArrowRight':
+                deltaX = moveDistance;
+                break;
+        }
+
+        state.selectedElements.forEach(element => {
+            element.set({
+                left: element.left + deltaX,
+                top: element.top + deltaY
+            });
+
+            if (state.snapToGrid) {
+                GridAlignment.snapToGridPosition(element);
+            }
+
+            element.setCoords();
+        });
+
+        state.canvas.renderAll();
+    }
+};

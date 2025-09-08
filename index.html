@@ -97,6 +97,7 @@
 
         canvas {
             border: none;
+            background: transparent !important;
         }
 
 
@@ -192,6 +193,88 @@
         .upload-card.has-file .upload-status {
             opacity: 1;
         }
+
+        .upload-card.small {
+            padding: 1rem;
+            min-height: 120px;
+        }
+
+        .upload-card.small .upload-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-card.small h6 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-card.small p {
+            font-size: 0.75rem;
+        }
+
+        .upload-card.small .upload-status {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .upload-card.inline {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            min-height: auto;
+        }
+
+        .upload-card.inline:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-1px);
+        }
+
+        .upload-card.inline input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+        }
+
+        .upload-card.inline.has-file {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .upload-card.inline .upload-status {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: rgba(40, 167, 69, 0.9);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .upload-card.inline.has-file .upload-status {
+            opacity: 1;
+        }
+
+        .file-count {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #667eea;
+        }
     </style>
 </head>
 
@@ -204,51 +287,238 @@
             </div>
 
             <div class="p-4">
-                <div class="upload-section">
-                    <h3 class="mb-4"><i class="bi bi-cloud-upload me-2"></i>Wybierz pliki</h3>
+                <div class="controls-section mb-4">
+                    <h3 class="mb-4"><i class="bi bi-tags me-2"></i>Zarządzanie elementami</h3>
+
                     <div class="row g-3">
-                        <div class="col-md-4">
-                            <div class="upload-card">
-                                <input type="file" id="oponaInput" accept="image/*">
-                                <div class="upload-status">Załadowano</div>
-                                <div class="upload-icon">
-                                    <i class="bi bi-circle"></i>
+                        <div class="col-md-6">
+                            <div class="control-group">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0"><i class="bi bi-circle me-2"></i>Opony</h5>
+                                    <div class="upload-card inline">
+                                        <input type="file" id="oponyInput" accept="image/*" multiple>
+                                        <div class="upload-status" id="oponyStatus">Załadowano</div>
+                                        <i class="bi bi-plus-circle" style="font-size: 1.2rem; color: #667eea;"></i>
+                                        <span class="fw-semibold">Dodaj opony</span>
+                                        <div class="file-count" id="oponyCount" style="font-size: 0.75rem;"></div>
+                                    </div>
                                 </div>
-                                <h5>Opona</h5>
-                                <p class="text-muted mb-0">Przeciągnij lub kliknij aby wybrać</p>
+                                <div id="oponyManager">
+                                    <div class="tire-item" data-index="0" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="tire-label fw-semibold me-3">Opona 1</span>
+                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
+                                                placeholder="200" min="50" max="1000" step="1" value="200"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm tire-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="tire-item" data-index="1" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="tire-label fw-semibold me-3">Opona 2</span>
+                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
+                                                placeholder="200" min="50" max="1000" step="1" value="200"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm tire-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="tire-item" data-index="2" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="tire-label fw-semibold me-3">Opona 3</span>
+                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
+                                                placeholder="200" min="50" max="1000" step="1" value="200"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm tire-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="tire-item" data-index="3" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="tire-label fw-semibold me-3">Opona 4</span>
+                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
+                                                placeholder="200" min="50" max="1000" step="1" value="200"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm tire-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="upload-card">
-                                <input type="file" id="felgaInput" accept="image/*">
-                                <div class="upload-status">Załadowano</div>
-                                <div class="upload-icon">
-                                    <i class="bi bi-disc"></i>
+
+                        <div class="col-md-6">
+                            <div class="control-group">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0"><i class="bi bi-disc me-2"></i>Felgi</h5>
+                                    <div class="upload-card inline">
+                                        <input type="file" id="felgiInput" accept="image/*" multiple>
+                                        <div class="upload-status" id="felgiStatus">Załadowano</div>
+                                        <i class="bi bi-plus-circle" style="font-size: 1.2rem; color: #667eea;"></i>
+                                        <span class="fw-semibold">Dodaj felgi</span>
+                                        <div class="file-count" id="felgiCount" style="font-size: 0.75rem;"></div>
+                                    </div>
                                 </div>
-                                <h5>Felga</h5>
-                                <p class="text-muted mb-0">Przeciągnij lub kliknij aby wybrać</p>
+                                <div id="felgiManager">
+                                    <div class="rim-item" data-index="0" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="rim-label fw-semibold me-3">Felga 1</span>
+                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
+                                                placeholder="150" min="50" max="1000" step="1" value="150"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm rim-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="rim-item" data-index="1" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="rim-label fw-semibold me-3">Felga 2</span>
+                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
+                                                placeholder="150" min="50" max="1000" step="1" value="150"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm rim-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="rim-item" data-index="2" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="rim-label fw-semibold me-3">Felga 3</span>
+                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
+                                                placeholder="150" min="50" max="1000" step="1" value="150"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm rim-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="rim-item" data-index="3" style="display: none;">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="rim-label fw-semibold me-3">Felga 4</span>
+                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
+                                                placeholder="150" min="50" max="1000" step="1" value="150"
+                                                style="max-width: 120px;">
+                                            <button class="btn btn-outline-danger btn-sm rim-remove">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="upload-card">
-                                <input type="file" id="markaInput" accept="image/*">
-                                <div class="upload-status">Załadowano</div>
-                                <div class="upload-icon">
-                                    <i class="bi bi-badge-tm"></i>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-12">
+                            <div class="control-group">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0"><i class="bi bi-badge-tm me-2"></i>Marka <span
+                                            class="badge bg-secondary">Opcjonalnie</span></h5>
+                                    <div class="upload-card inline">
+                                        <input type="file" id="markaInput" accept="image/*">
+                                        <div class="upload-status">Załadowano</div>
+                                        <i class="bi bi-plus-circle" style="font-size: 1.2rem; color: #667eea;"></i>
+                                        <span class="fw-semibold">Dodaj markę</span>
+                                    </div>
                                 </div>
-                                <h5>Marka <span class="badge bg-secondary">Opcjonalnie</span></h5>
-                                <p class="text-muted mb-0">Przeciągnij lub kliknij aby wybrać</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="canvas-section">
-                    <h3 class="mb-4"><i class="bi bi-easel me-2"></i>Podgląd zestawu</h3>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="mb-0"><i class="bi bi-easel me-2"></i>Podgląd zestawu</h3>
+                        <div class="zoom-controls d-flex align-items-center gap-2">
+                            <button id="zoomOutBtn" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-dash"></i>
+                            </button>
+                            <input type="number" id="zoomInput" class="form-control form-control-sm"
+                                style="width: 70px;" min="10" max="500" value="100" step="1">
+                            <button id="zoomInBtn" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                            <span id="zoomDisplay" class="badge bg-secondary">100%</span>
+                            <div class="vr"></div>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button"
+                                    id="viewOptionsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Widok
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="viewOptionsDropdown">
+                                    <li><a class="dropdown-item" href="javascript:void(0)" id="resetZoomBtn">
+                                            <i class="bi bi-check2 me-2" style="visibility: hidden;"></i>Resetuj
+                                            powiększenie
+                                        </a></li>
+                                    <li><a class="dropdown-item" href="javascript:void(0)" id="centerBtn">
+                                            <i class="bi bi-check2 me-2" style="visibility: hidden;"></i>Wyśrodkuj
+                                        </a></li>
+                                    <li>
+                                        <hr class="dropdown-divider">
+                                    </li>
+                                    <li><a class="dropdown-item" href="javascript:void(0)" id="snapToggleBtn">
+                                            <i class="bi bi-check2 me-2" id="snapToggleCheck"
+                                                style="visibility: hidden;"></i>Przyciąganie do siatki
+                                        </a></li>
+                                </ul>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button"
+                                    id="snapModeDropdown" data-bs-toggle="dropdown" aria-expanded="false" disabled>
+                                    Tryb siatki
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="snapModeDropdown">
+                                    <li><a class="dropdown-item" href="javascript:void(0)" data-snap-mode="precise">
+                                            <i class="bi bi-check2 me-2 snap-mode-check" id="snapPreciseCheck"
+                                                style="visibility: visible;"></i>Precyzyjny (5px)
+                                        </a></li>
+                                    <li><a class="dropdown-item" href="javascript:void(0)" data-snap-mode="normal">
+                                            <i class="bi bi-check2 me-2 snap-mode-check" id="snapNormalCheck"
+                                                style="visibility: hidden;"></i>Normalny (10px)
+                                        </a></li>
+                                    <li><a class="dropdown-item" href="javascript:void(0)" data-snap-mode="coarse">
+                                            <i class="bi bi-check2 me-2 snap-mode-check" id="snapCoarseCheck"
+                                                style="visibility: hidden;"></i>Gruby (20px)
+                                        </a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
                     <div id="canvasWrap">
-                        <canvas id="zestaw" width="600" height="600"></canvas>
+                        <canvas id="zestaw" width="800" height="800"></canvas>
+                    </div>
+                    <div class="mt-2 text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Aktualny zoom: <span id="zoomDisplayBottom" class="fw-semibold">100%</span>
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-zoom-in me-1"></i>
+                            Zoom: <kbd>Ctrl</kbd> + kółko myszy
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-arrows-move me-1"></i>
+                            Przesuwanie: <kbd>Alt</kbd> + przeciągnij
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-arrow-up me-1"></i>
+                            Ruch: <kbd>↑↓←→</kbd>
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-trash me-1"></i>
+                            Usuwanie: <kbd>Delete</kbd>
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Cofnij: <kbd>Ctrl</kbd> + <kbd>Z</kbd>
+                            <span class="mx-2">•</span>
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Ponów: <kbd>Ctrl</kbd> + <kbd>Y</kbd>
+                        </small>
                     </div>
                 </div>
+
 
                 <div class="controls-section">
                     <h3 class="mb-4"><i class="bi bi-sliders me-2"></i>Ustawienia eksportu</h3>
@@ -309,9 +579,43 @@
                     </div>
 
                     <div class="row g-3 mt-2">
-                        <div class="col-md-6 col-lg-3">
+                        <div class="col-md-6 col-lg-4">
                             <div class="control-group">
-                                <div class="form-check">
+                                <label for="templateSelect" class="form-label fw-semibold">
+                                    <i class="bi bi-grid-3x3-gap me-1"></i>Szablon układu
+                                </label>
+                                <select id="templateSelect" class="form-select">
+                                    <option value="auto" selected>Automatyczny</option>
+                                    <option value="single">Pojedynczy (1x1)</option>
+                                    <option value="double">Podwójny (1x2)</option>
+                                    <option value="triple">Potrójny (1x3)</option>
+                                    <option value="quad">Poczwórny (2x2)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" id="preserveSize" class="form-check-input" checked>
+                                    <label for="preserveSize" class="form-check-label fw-semibold">
+                                        <i class="bi bi-aspect-ratio me-1"></i>Zachowaj rozmiary elementów
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" id="showExportBounds" class="form-check-input" checked>
+                                    <label for="showExportBounds" class="form-check-label fw-semibold">
+                                        <i class="bi bi-bounding-box me-1"></i>Pokaż granice eksportu
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <div class="form-check mt-4">
                                     <input type="checkbox" id="toggleGrid" class="form-check-input">
                                     <label for="toggleGrid" class="form-check-label fw-semibold">
                                         <i class="bi bi-grid me-1"></i>Pokaż siatkę pomocniczą
@@ -322,17 +626,22 @@
                     </div>
 
                     <div class="row g-3 mt-3">
-                        <div class="col-md-6 col-lg-4">
+                        <div class="col-md-6 col-lg-3">
+                            <button id="autoLayoutBtn" class="btn btn-info w-100">
+                                <i class="bi bi-grid-3x3-gap me-2"></i>Auto układ
+                            </button>
+                        </div>
+                        <div class="col-md-6 col-lg-3">
                             <button id="saveBtn" class="btn btn-primary w-100">
                                 <i class="bi bi-download me-2"></i>Zapisz jako PNG
                             </button>
                         </div>
-                        <div class="col-md-6 col-lg-4">
+                        <div class="col-md-6 col-lg-3">
                             <button id="saveTemplateBtn" class="btn btn-outline-primary w-100">
                                 <i class="bi bi-file-earmark-arrow-down me-2"></i>Zapisz szablon
                             </button>
                         </div>
-                        <div class="col-md-6 col-lg-4">
+                        <div class="col-md-6 col-lg-3">
                             <div class="position-relative">
                                 <input type="file" id="loadTemplateInput" accept="application/json"
                                     class="form-control opacity-0">
@@ -348,305 +657,31 @@
         </div>
     </div>
 
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="copyToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                <strong class="me-auto">Skopiowano</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                Element został skopiowany do schowka
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <script>
-        const canvas = new fabric.Canvas('zestaw');
-        let oponaImg, felgaImg, markaImg;
-        let currentTemplate = null;
-        const defaultTemplate = { "canvas": { "width": 600, "height": 600 }, "opona": { "centerX": 0.2943573504983389, "centerY": 0.5096293604651163, "widthNorm": 0.4824024086378737, "angle": 0 }, "felga": { "centerX": 0.6450944767441862, "centerY": 0.5088818521594682, "widthNorm": 0.3928675249169436, "angle": 0 }, "marka": { "centerX": 0.9008058554817273, "centerY": 0.10251640365448489, "widthNorm": 0.15820971760797325, "angle": 0 } };
-        currentTemplate = defaultTemplate;
-        const bgInput = document.getElementById('bgColor');
-        if (bgInput) {
-            canvas.setBackgroundColor(bgInput.value || '#ffffff', canvas.renderAll.bind(canvas));
-            bgInput.addEventListener('input', function (e) {
-                const color = e.target.value || '#ffffff';
-                canvas.setBackgroundColor(color, canvas.renderAll.bind(canvas));
-            });
-        }
+    <script src="js/config.js"></script>
+    <script src="js/grid-alignment.js"></script>
+    <script src="js/zoom-pan.js"></script>
+    <script src="js/image-manager.js"></script>
+    <script src="js/element-manager.js"></script>
+    <script src="js/templates.js"></script>
+    <script src="js/export-import.js"></script>
+    <script src="js/event-handlers.js"></script>
+    <script src="js/main.js"></script>
 
-        let gridOverlay = null;
-        const toggleGrid = document.getElementById('toggleGrid');
-
-        function createGridOverlay() {
-            if (gridOverlay) {
-                canvas.remove(gridOverlay);
-            }
-
-            const gridCanvas = document.createElement('canvas');
-            gridCanvas.width = canvas.width;
-            gridCanvas.height = canvas.height;
-            const gridCtx = gridCanvas.getContext('2d');
-
-            const w = gridCanvas.width;
-            const h = gridCanvas.height;
-            const step = 50;
-
-            gridCtx.strokeStyle = 'rgba(0,0,0,0.1)';
-            gridCtx.lineWidth = 1;
-            for (let x = 0; x <= w; x += step) {
-                gridCtx.beginPath();
-                gridCtx.moveTo(x + 0.5, 0);
-                gridCtx.lineTo(x + 0.5, h);
-                gridCtx.stroke();
-            }
-            for (let y = 0; y <= h; y += step) {
-                gridCtx.beginPath();
-                gridCtx.moveTo(0, y + 0.5);
-                gridCtx.lineTo(w, y + 0.5);
-                gridCtx.stroke();
-            }
-
-            gridCtx.strokeStyle = 'rgba(0,0,0,0.25)';
-            gridCtx.lineWidth = 1.5;
-            gridCtx.beginPath();
-            gridCtx.moveTo(w / 2 + 0.5, 0);
-            gridCtx.lineTo(w / 2 + 0.5, h);
-            gridCtx.stroke();
-            gridCtx.beginPath();
-            gridCtx.moveTo(0, h / 2 + 0.5);
-            gridCtx.lineTo(w, h / 2 + 0.5);
-            gridCtx.stroke();
-
-            fabric.Image.fromURL(gridCanvas.toDataURL(), function (img) {
-                gridOverlay = img;
-                gridOverlay.set({
-                    left: 0,
-                    top: 0,
-                    selectable: false,
-                    evented: false,
-                    excludeFromExport: false
-                });
-                canvas.add(gridOverlay);
-                canvas.sendToBack(gridOverlay);
-                canvas.renderAll();
-            });
-        }
-
-        if (toggleGrid) {
-            toggleGrid.addEventListener('change', function (e) {
-                if (e.target.checked) {
-                    createGridOverlay();
-                } else if (gridOverlay) {
-                    canvas.remove(gridOverlay);
-                    gridOverlay = null;
-                    canvas.renderAll();
-                }
-            });
-        }
-
-        const sizeSelect = document.getElementById('exportSize');
-        const customSizeGroup = document.getElementById('customSizeGroup');
-        const exportWidthInput = document.getElementById('exportWidth');
-        const exportHeightInput = document.getElementById('exportHeight');
-        if (sizeSelect && customSizeGroup) {
-            sizeSelect.addEventListener('change', function (e) {
-                customSizeGroup.style.display = e.target.value === 'custom' ? 'flex' : 'none';
-            });
-        }
-
-        function loadImage(file, callback) {
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                fabric.Image.fromURL(e.target.result, function (img) {
-                    callback(img);
-                });
-            };
-            reader.readAsDataURL(file);
-        }
-
-        document.getElementById('oponaInput').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const uploadCard = e.target.closest('.upload-card');
-            uploadCard.classList.add('has-file');
-            loadImage(file, function (img) {
-                if (oponaImg) canvas.remove(oponaImg);
-                oponaImg = img;
-                oponaImg.set({
-                    selectable: true,
-                    hasControls: true,
-                    hasBorders: true
-                });
-                oponaImg.scaleToWidth(canvas.width);
-                oponaImg.set({
-                    left: canvas.width / 2 - oponaImg.getScaledWidth() / 2,
-                    top: canvas.height / 2 - oponaImg.getScaledHeight() / 2
-                });
-                canvas.add(oponaImg);
-                canvas.sendToBack(oponaImg);
-                canvas.setActiveObject(oponaImg);
-                applyTemplateIfAvailable('opona');
-                canvas.renderAll();
-            });
-        });
-
-        document.getElementById('felgaInput').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const uploadCard = e.target.closest('.upload-card');
-            uploadCard.classList.add('has-file');
-            loadImage(file, function (img) {
-                if (felgaImg) canvas.remove(felgaImg);
-                felgaImg = img;
-                felgaImg.scale(0.6);
-                felgaImg.set({
-                    left: canvas.width / 2 - felgaImg.getScaledWidth() / 2,
-                    top: canvas.height / 2 - felgaImg.getScaledHeight() / 2,
-                    selectable: true,
-                    hasControls: true,
-                    hasBorders: true
-                });
-                canvas.add(felgaImg);
-                canvas.bringToFront(felgaImg);
-                canvas.setActiveObject(felgaImg);
-                applyTemplateIfAvailable('felga');
-                canvas.renderAll();
-            });
-        });
-
-        document.getElementById('markaInput').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const uploadCard = e.target.closest('.upload-card');
-            uploadCard.classList.add('has-file');
-            loadImage(file, function (img) {
-                if (markaImg) canvas.remove(markaImg);
-                markaImg = img;
-                markaImg.scale(0.3);
-                markaImg.set({
-                    left: canvas.width / 2 - markaImg.getScaledWidth() / 2,
-                    top: canvas.height / 2 - markaImg.getScaledHeight() / 2,
-                    selectable: true,
-                    hasControls: true,
-                    hasBorders: true
-                });
-                canvas.add(markaImg);
-                canvas.bringToFront(markaImg);
-                canvas.setActiveObject(markaImg);
-                applyTemplateIfAvailable('marka');
-                canvas.renderAll();
-            });
-        });
-
-        document.getElementById('saveBtn').addEventListener('click', function () {
-            if (!oponaImg || !felgaImg) {
-                alert('Aby zapisać obraz, dodaj oponę i felgę.');
-                return;
-            }
-            const scaleInput = document.getElementById('exportScale');
-            const sizeSelect = document.getElementById('exportSize');
-            const exportWidthInput = document.getElementById('exportWidth');
-            const exportHeightInput = document.getElementById('exportHeight');
-            let targetW, targetH;
-            if (sizeSelect && sizeSelect.value === 'custom') {
-                targetW = Math.max(1, parseInt(exportWidthInput && exportWidthInput.value ? exportWidthInput.value : '1200', 10));
-                targetH = Math.max(1, parseInt(exportHeightInput && exportHeightInput.value ? exportHeightInput.value : '1200', 10));
-            } else {
-                const side = Math.max(1, parseInt(sizeSelect && sizeSelect.value ? sizeSelect.value : String(canvas.width), 10));
-                targetW = side;
-                targetH = side;
-            }
-            const qualityMult = Math.max(1, parseFloat(scaleInput && scaleInput.value ? scaleInput.value : '1')) || 1;
-            const baseMult = Math.max(targetW / canvas.width, targetH / canvas.height);
-            const combinedMult = baseMult * qualityMult;
-            const largeDataURL = canvas.toDataURL({
-                format: 'png',
-                quality: 1.0,
-                multiplier: combinedMult
-            });
-            const tmpImg = new Image();
-            tmpImg.onload = function () {
-                const out = document.createElement('canvas');
-                out.width = targetW;
-                out.height = targetH;
-                const ctx = out.getContext('2d');
-                ctx.imageSmoothingEnabled = true;
-                ctx.imageSmoothingQuality = 'high';
-                const bg = (document.getElementById('bgColor') && document.getElementById('bgColor').value) ? document.getElementById('bgColor').value : '#ffffff';
-                ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, out.width, out.height);
-                const scale = Math.min(out.width / tmpImg.width, out.height / tmpImg.height);
-                const drawW = tmpImg.width * scale;
-                const drawH = tmpImg.height * scale;
-                const dx = (out.width - drawW) / 2;
-                const dy = (out.height - drawH) / 2;
-                ctx.drawImage(tmpImg, dx, dy, drawW, drawH);
-                const finalURL = out.toDataURL('image/png');
-                const link = document.createElement('a');
-                link.href = finalURL;
-                link.download = 'zestaw-felga-opona-' + targetW + 'x' + targetH + '.png';
-                link.click();
-            };
-            tmpImg.src = largeDataURL;
-        });
-
-        function getTemplateForImage(img) {
-            const centerX = (img.left + img.getScaledWidth() / 2) / canvas.width;
-            const centerY = (img.top + img.getScaledHeight() / 2) / canvas.height;
-            const widthNorm = img.getScaledWidth() / canvas.width;
-            const angle = img.angle || 0;
-            return { centerX, centerY, widthNorm, angle };
-        }
-
-        function buildTemplate() {
-            const tpl = { canvas: { width: canvas.width, height: canvas.height } };
-            if (oponaImg) tpl.opona = getTemplateForImage(oponaImg);
-            if (felgaImg) tpl.felga = getTemplateForImage(felgaImg);
-            if (markaImg) tpl.marka = getTemplateForImage(markaImg);
-            return tpl;
-        }
-
-        function applyTemplateToImage(img, data) {
-            if (!img || !data) return;
-            const scale = (data.widthNorm * canvas.width) / img.width;
-            const targetW = img.width * scale;
-            const targetH = img.height * scale;
-            img.set({
-                scaleX: scale,
-                scaleY: scale,
-                left: data.centerX * canvas.width - targetW / 2,
-                top: data.centerY * canvas.height - targetH / 2,
-                angle: data.angle || 0
-            });
-            img.setCoords();
-        }
-
-        function applyTemplateIfAvailable(kind) {
-            if (!currentTemplate) return;
-            if (kind === 'opona') applyTemplateToImage(oponaImg, currentTemplate.opona);
-            if (kind === 'felga') applyTemplateToImage(felgaImg, currentTemplate.felga);
-            if (kind === 'marka') applyTemplateToImage(markaImg, currentTemplate.marka);
-            canvas.requestRenderAll();
-        }
-
-        document.getElementById('saveTemplateBtn').addEventListener('click', function () {
-            const tpl = buildTemplate();
-            const blob = new Blob([JSON.stringify(tpl, null, 2)], { type: 'application/json' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'szablon-zestawu.json';
-            link.click();
-            URL.revokeObjectURL(link.href);
-        });
-
-        document.getElementById('loadTemplateInput').addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-                try {
-                    const parsed = JSON.parse(ev.target.result);
-                    currentTemplate = parsed;
-                    applyTemplateIfAvailable('opona');
-                    applyTemplateIfAvailable('felga');
-                    applyTemplateIfAvailable('marka');
-                    canvas.renderAll();
-                } catch (err) { }
-            };
-            reader.readAsText(file);
-        });
-    </script>
 </body>
 
 </html>
