@@ -332,9 +332,10 @@ const ImageManager = {
     },
 
     moveSelectedElement(direction) {
-        if (state.selectedElements.length === 0) return;
+        const activeObject = state.canvas.getActiveObject();
+        if (!activeObject) return;
 
-        const moveDistance = 5;
+        const moveDistance = 1;
         let deltaX = 0;
         let deltaY = 0;
 
@@ -353,18 +354,44 @@ const ImageManager = {
                 break;
         }
 
-        state.selectedElements.forEach(element => {
-            element.set({
-                left: element.left + deltaX,
-                top: element.top + deltaY
+        if (activeObject.type === 'activeSelection') {
+            const objects = activeObject.getObjects();
+            objects.forEach(element => {
+                element.set({
+                    left: element.left + deltaX,
+                    top: element.top + deltaY
+                });
+                GridAlignment.constrainObjectToCanvas(element);
+                if (state.snapToGrid) {
+                    GridAlignment.snapToGridPosition(element);
+                }
+                element.setCoords();
             });
 
+            activeObject.set({
+                left: activeObject.left + deltaX,
+                top: activeObject.top + deltaY
+            });
+            activeObject.setCoords();
+
+            if (objects.length > 0) {
+                GridAlignment.showAlignmentLines(objects[0]);
+            }
+        } else {
+            activeObject.set({
+                left: activeObject.left + deltaX,
+                top: activeObject.top + deltaY
+            });
+
+            GridAlignment.constrainObjectToCanvas(activeObject);
+
             if (state.snapToGrid) {
-                GridAlignment.snapToGridPosition(element);
+                GridAlignment.snapToGridPosition(activeObject);
             }
 
-            element.setCoords();
-        });
+            activeObject.setCoords();
+            GridAlignment.showAlignmentLines(activeObject);
+        }
 
         state.canvas.renderAll();
     }

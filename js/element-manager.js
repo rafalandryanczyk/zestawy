@@ -97,6 +97,14 @@ const ElementManager = {
                 state.tireSizes[index] = pixelSize;
                 this.updateElementSize('opona', index, pixelSize);
             });
+
+            input.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+            });
+
+            input.addEventListener('keyup', (e) => {
+                e.stopPropagation();
+            });
         });
 
         document.querySelectorAll('.rim-size').forEach((input, index) => {
@@ -104,6 +112,14 @@ const ElementManager = {
                 const pixelSize = parseInt(e.target.value) || 150;
                 state.rimSizes[index] = pixelSize;
                 this.updateElementSize('felga', index, pixelSize);
+            });
+
+            input.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+            });
+
+            input.addEventListener('keyup', (e) => {
+                e.stopPropagation();
             });
         });
 

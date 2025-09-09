@@ -18,7 +18,10 @@ const ExportImport = {
         let targetW, targetH;
         if (sizeSelect && sizeSelect.value === 'custom') {
             targetW = Math.max(1, parseInt(exportWidthInput && exportWidthInput.value ? exportWidthInput.value : '1200', 10));
-            targetH = Math.max(1, parseInt(exportHeightInput && exportHeightInput.value ? exportHeightInput.value : '1200', 10));
+            targetH = Math.max(1, parseInt(exportHeightInput && exportHeightInput.value ? exportHeightInput.value : '600', 10));
+        } else if (sizeSelect && sizeSelect.value === '1200x600') {
+            targetW = 1200;
+            targetH = 600;
         } else {
             const side = Math.max(1, parseInt(sizeSelect && sizeSelect.value ? sizeSelect.value : String(state.canvas.width), 10));
             targetW = side;
@@ -29,6 +32,12 @@ const ExportImport = {
         const baseMult = Math.max(targetW / state.canvas.width, targetH / state.canvas.height);
         const combinedMult = baseMult * qualityMult;
 
+        const objectsToExport = state.canvas.getObjects().filter(obj => !obj.excludeFromExport);
+        const originalObjects = state.canvas.getObjects();
+
+        state.canvas.clear();
+        objectsToExport.forEach(obj => state.canvas.add(obj));
+
         const largeDataURL = state.canvas.toDataURL({
             format: 'png',
             quality: 1.0,
@@ -38,6 +47,9 @@ const ExportImport = {
             width: config.exportSize.width,
             height: config.exportSize.height
         });
+
+        state.canvas.clear();
+        originalObjects.forEach(obj => state.canvas.add(obj));
 
         const tmpImg = new Image();
         tmpImg.onload = function () {
@@ -75,8 +87,15 @@ const ExportImport = {
             const files = Array.from(e.target.files);
             if (files.length === 0) return;
 
-            if (files.length > 4) {
-                alert('Można wybrać maksymalnie 4 opony. Wybrano: ' + files.length);
+            const availableSlots = [];
+            for (let i = 0; i < 4; i++) {
+                if (state.oponyImgs[i] === null) {
+                    availableSlots.push(i);
+                }
+            }
+
+            if (files.length > availableSlots.length) {
+                alert(`Można dodać maksymalnie ${availableSlots.length} kolejnych opon. Wybrano: ${files.length}. Dostępne miejsca: ${availableSlots.length}`);
                 return;
             }
 
@@ -88,33 +107,26 @@ const ExportImport = {
             statusElement.style.opacity = '1';
             countElement.textContent = `Wybrano: ${files.length} opon`;
 
-            files.forEach((file, index) => {
+            files.forEach((file, fileIndex) => {
+                const slotIndex = availableSlots[fileIndex];
                 ImageManager.loadImage(file, function (img) {
-                    if (state.oponyImgs[index]) {
-                        const oldImg = state.oponyImgs[index];
-                        state.canvas.remove(oldImg);
-                        if (oldImg._originalElement && oldImg._originalElement.src && oldImg._originalElement.src.startsWith('blob:')) {
-                            URL.revokeObjectURL(oldImg._originalElement.src);
-                        }
-                        oldImg.dispose && oldImg.dispose();
-                    }
-                    state.oponyImgs[index] = img;
-                    state.oponyImgs[index].set({
+                    state.oponyImgs[slotIndex] = img;
+                    state.oponyImgs[slotIndex].set({
                         selectable: true,
                         hasControls: true,
                         hasBorders: true,
-                        data: { type: 'opona', index: index }
+                        data: { type: 'opona', index: slotIndex }
                     });
-                    state.oponyImgs[index].scaleToWidth(config.exportSize.width * 0.3);
-                    state.oponyImgs[index].set({
-                        left: config.exportMargin.left + config.exportSize.width / 2 - state.oponyImgs[index].getScaledWidth() / 2,
-                        top: config.exportMargin.top + config.exportSize.height / 2 - state.oponyImgs[index].getScaledHeight() / 2
+                    state.oponyImgs[slotIndex].scaleToWidth(config.exportSize.width * 0.3);
+                    state.oponyImgs[slotIndex].set({
+                        left: config.exportMargin.left + config.exportSize.width / 2 - state.oponyImgs[slotIndex].getScaledWidth() / 2,
+                        top: config.exportMargin.top + config.exportSize.height / 2 - state.oponyImgs[slotIndex].getScaledHeight() / 2
                     });
-                    state.canvas.add(state.oponyImgs[index]);
-                    state.canvas.sendToBack(state.oponyImgs[index]);
-                    state.canvas.setActiveObject(state.oponyImgs[index]);
-                    Templates.applyTemplateIfAvailable('opona', index, false);
-                    ElementManager.onElementAdded('opona', index);
+                    state.canvas.add(state.oponyImgs[slotIndex]);
+                    state.canvas.sendToBack(state.oponyImgs[slotIndex]);
+                    state.canvas.setActiveObject(state.oponyImgs[slotIndex]);
+                    Templates.applyTemplateIfAvailable('opona', slotIndex, false);
+                    ElementManager.onElementAdded('opona', slotIndex);
 
                     const templateSelect = document.getElementById('templateSelect');
                     if (templateSelect && templateSelect.value === 'auto') {
@@ -124,14 +136,23 @@ const ExportImport = {
                     state.canvas.renderAll();
                 });
             });
+
+            e.target.value = '';
         });
 
         document.getElementById('felgiInput').addEventListener('change', function (e) {
             const files = Array.from(e.target.files);
             if (files.length === 0) return;
 
-            if (files.length > 4) {
-                alert('Można wybrać maksymalnie 4 felgi. Wybrano: ' + files.length);
+            const availableSlots = [];
+            for (let i = 0; i < 4; i++) {
+                if (state.felgiImgs[i] === null) {
+                    availableSlots.push(i);
+                }
+            }
+
+            if (files.length > availableSlots.length) {
+                alert(`Można dodać maksymalnie ${availableSlots.length} kolejnych felg. Wybrano: ${files.length}. Dostępne miejsca: ${availableSlots.length}`);
                 return;
             }
 
@@ -143,31 +164,24 @@ const ExportImport = {
             statusElement.style.opacity = '1';
             countElement.textContent = `Wybrano: ${files.length} felg`;
 
-            files.forEach((file, index) => {
+            files.forEach((file, fileIndex) => {
+                const slotIndex = availableSlots[fileIndex];
                 ImageManager.loadImage(file, function (img) {
-                    if (state.felgiImgs[index]) {
-                        const oldImg = state.felgiImgs[index];
-                        state.canvas.remove(oldImg);
-                        if (oldImg._originalElement && oldImg._originalElement.src && oldImg._originalElement.src.startsWith('blob:')) {
-                            URL.revokeObjectURL(oldImg._originalElement.src);
-                        }
-                        oldImg.dispose && oldImg.dispose();
-                    }
-                    state.felgiImgs[index] = img;
-                    state.felgiImgs[index].scale(0.6);
-                    state.felgiImgs[index].set({
-                        left: config.exportMargin.left + config.exportSize.width / 2 - state.felgiImgs[index].getScaledWidth() / 2,
-                        top: config.exportMargin.top + config.exportSize.height / 2 - state.felgiImgs[index].getScaledHeight() / 2,
+                    state.felgiImgs[slotIndex] = img;
+                    state.felgiImgs[slotIndex].scale(0.6);
+                    state.felgiImgs[slotIndex].set({
+                        left: config.exportMargin.left + config.exportSize.width / 2 - state.felgiImgs[slotIndex].getScaledWidth() / 2,
+                        top: config.exportMargin.top + config.exportSize.height / 2 - state.felgiImgs[slotIndex].getScaledHeight() / 2,
                         selectable: true,
                         hasControls: true,
                         hasBorders: true,
-                        data: { type: 'felga', index: index }
+                        data: { type: 'felga', index: slotIndex }
                     });
-                    state.canvas.add(state.felgiImgs[index]);
-                    state.canvas.bringToFront(state.felgiImgs[index]);
-                    state.canvas.setActiveObject(state.felgiImgs[index]);
-                    Templates.applyTemplateIfAvailable('felga', index, false);
-                    ElementManager.onElementAdded('felga', index);
+                    state.canvas.add(state.felgiImgs[slotIndex]);
+                    state.canvas.bringToFront(state.felgiImgs[slotIndex]);
+                    state.canvas.setActiveObject(state.felgiImgs[slotIndex]);
+                    Templates.applyTemplateIfAvailable('felga', slotIndex, false);
+                    ElementManager.onElementAdded('felga', slotIndex);
 
                     const templateSelect = document.getElementById('templateSelect');
                     if (templateSelect && templateSelect.value === 'auto') {
@@ -177,6 +191,8 @@ const ExportImport = {
                     state.canvas.renderAll();
                 });
             });
+
+            e.target.value = '';
         });
 
         document.getElementById('markaInput').addEventListener('change', function (e) {

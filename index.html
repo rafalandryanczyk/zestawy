@@ -21,7 +21,7 @@
             border-radius: 20px;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             margin: 2rem auto;
-            max-width: 1200px;
+            max-width: 1400px;
         }
 
         .header-section {
@@ -85,6 +85,7 @@
         .canvas-section {
             text-align: center;
             margin-bottom: 2rem;
+            overflow-x: auto;
         }
 
         #canvasWrap {
@@ -93,6 +94,7 @@
             border-radius: 15px;
             overflow: hidden;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border: 3px solid #667eea;
         }
 
         canvas {
@@ -274,6 +276,41 @@
             font-size: 0.9rem;
             font-weight: 600;
             color: #667eea;
+        }
+
+        @media (max-width: 1550px) {
+            .main-container {
+                max-width: 95%;
+                margin: 1rem auto;
+            }
+        }
+
+        @media (max-width: 1450px) {
+            #canvasWrap {
+                transform: scale(0.9);
+                transform-origin: center;
+            }
+        }
+
+        @media (max-width: 1300px) {
+            #canvasWrap {
+                transform: scale(0.8);
+                transform-origin: center;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            #canvasWrap {
+                transform: scale(0.7);
+                transform-origin: center;
+            }
+        }
+
+        @media (max-width: 900px) {
+            #canvasWrap {
+                transform: scale(0.6);
+                transform-origin: center;
+            }
         }
     </style>
 </head>
@@ -476,7 +513,7 @@
                                 <ul class="dropdown-menu" aria-labelledby="snapModeDropdown">
                                     <li><a class="dropdown-item" href="javascript:void(0)" data-snap-mode="precise">
                                             <i class="bi bi-check2 me-2 snap-mode-check" id="snapPreciseCheck"
-                                                style="visibility: visible;"></i>Precyzyjny (5px)
+                                                style="visibility: visible;"></i>Precyzyjny (1px)
                                         </a></li>
                                     <li><a class="dropdown-item" href="javascript:void(0)" data-snap-mode="normal">
                                             <i class="bi bi-check2 me-2 snap-mode-check" id="snapNormalCheck"
@@ -491,7 +528,7 @@
                         </div>
                     </div>
                     <div id="canvasWrap">
-                        <canvas id="zestaw" width="800" height="800"></canvas>
+                        <canvas id="zestaw" width="1200" height="600"></canvas>
                     </div>
                     <div class="mt-2 text-center">
                         <small class="text-muted">
@@ -543,7 +580,8 @@
                                     <i class="bi bi-aspect-ratio me-1"></i>Rozmiar eksportu
                                 </label>
                                 <select id="exportSize" class="form-select">
-                                    <option value="1200" selected>Allegro miniatura (1200 x 1200)</option>
+                                    <option value="1200x600" selected>1200 x 600 (panorama)</option>
+                                    <option value="1200">Allegro miniatura (1200 x 1200)</option>
                                     <option value="600">600 x 600</option>
                                     <option value="800">800 x 800</option>
                                     <option value="1600">1600 x 1600</option>
@@ -573,7 +611,7 @@
                         <div class="col-md-6">
                             <div class="control-group">
                                 <label for="exportHeight" class="form-label fw-semibold">Wysokość (px)</label>
-                                <input type="number" id="exportHeight" class="form-control" min="1" value="1200">
+                                <input type="number" id="exportHeight" class="form-control" min="1" value="600">
                             </div>
                         </div>
                     </div>
@@ -585,7 +623,8 @@
                                     <i class="bi bi-grid-3x3-gap me-1"></i>Szablon układu
                                 </label>
                                 <select id="templateSelect" class="form-select">
-                                    <option value="auto" selected>Automatyczny</option>
+                                    <option value="none" selected>Brak szablonu</option>
+                                    <option value="auto">Automatyczny</option>
                                     <option value="single">Pojedynczy (1x1)</option>
                                     <option value="double">Podwójny (1x2)</option>
                                     <option value="triple">Potrójny (1x3)</option>

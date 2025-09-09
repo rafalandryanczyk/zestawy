@@ -137,6 +137,8 @@ const EventHandlers = {
         });
 
         state.canvas.on('object:moving', function (e) {
+            GridAlignment.constrainObjectToCanvas(e.target);
+
             if (state.snapToGrid) {
                 GridAlignment.snapToGridPosition(e.target);
             }
@@ -147,10 +149,12 @@ const EventHandlers = {
             state.alignmentTimeout = setTimeout(() => {
                 GridAlignment.showAlignmentLines(e.target);
                 state.alignmentTimeout = null;
-            }, 50);
+            }, 16);
         });
 
         state.canvas.on('object:moved', function (e) {
+            GridAlignment.constrainObjectToCanvas(e.target);
+
             if (state.alignmentTimeout) {
                 clearTimeout(state.alignmentTimeout);
                 state.alignmentTimeout = null;
@@ -160,17 +164,21 @@ const EventHandlers = {
         });
 
         state.canvas.on('object:scaling', function (e) {
+            GridAlignment.constrainObjectToCanvas(e.target);
+
             if (state.alignmentTimeout) {
                 clearTimeout(state.alignmentTimeout);
             }
             state.alignmentTimeout = setTimeout(() => {
                 GridAlignment.showAlignmentLines(e.target);
                 state.alignmentTimeout = null;
-            }, 50);
+            }, 16);
             ElementManager.onElementScaled(e.target);
         });
 
         state.canvas.on('object:scaled', function (e) {
+            GridAlignment.constrainObjectToCanvas(e.target);
+
             if (state.alignmentTimeout) {
                 clearTimeout(state.alignmentTimeout);
                 state.alignmentTimeout = null;
@@ -238,12 +246,93 @@ const EventHandlers = {
         if (sizeSelect && customSizeGroup) {
             sizeSelect.addEventListener('change', function (e) {
                 customSizeGroup.style.display = e.target.value === 'custom' ? 'flex' : 'none';
+                EventHandlers.updateCanvasSize(e.target.value);
+            });
+        }
+
+        const exportWidthInput = document.getElementById('exportWidth');
+        const exportHeightInput = document.getElementById('exportHeight');
+        if (exportWidthInput && exportHeightInput) {
+            exportWidthInput.addEventListener('change', function () {
+                if (sizeSelect && sizeSelect.value === 'custom') {
+                    EventHandlers.updateCanvasSize('custom');
+                }
+            });
+            exportHeightInput.addEventListener('change', function () {
+                if (sizeSelect && sizeSelect.value === 'custom') {
+                    EventHandlers.updateCanvasSize('custom');
+                }
             });
         }
     },
 
+    updateCanvasSize(selectedValue) {
+        let exportWidth, exportHeight;
+        const margin = 200;
+
+        if (selectedValue === '1200x600') {
+            exportWidth = 1200;
+            exportHeight = 600;
+        } else if (selectedValue === 'custom') {
+            const exportWidthInput = document.getElementById('exportWidth');
+            const exportHeightInput = document.getElementById('exportHeight');
+            exportWidth = parseInt(exportWidthInput?.value || '1200', 10);
+            exportHeight = parseInt(exportHeightInput?.value || '600', 10);
+        } else {
+            const side = parseInt(selectedValue || '1200', 10);
+            exportWidth = side;
+            exportHeight = side;
+        }
+
+        config.exportSize.width = exportWidth;
+        config.exportSize.height = exportHeight;
+        config.workspaceSize.width = exportWidth + margin;
+        config.workspaceSize.height = exportHeight + margin;
+
+        state.canvas.setDimensions({
+            width: config.workspaceSize.width,
+            height: config.workspaceSize.height
+        });
+
+        const canvasElement = document.getElementById('zestaw');
+        if (canvasElement) {
+            canvasElement.width = config.workspaceSize.width;
+            canvasElement.height = config.workspaceSize.height;
+        }
+
+        if (state.exportBoundary) {
+            state.canvas.remove(state.exportBoundary);
+            state.exportBoundary = null;
+        }
+
+        if (state.gridOverlay) {
+            state.canvas.remove(state.gridOverlay);
+            state.gridOverlay = null;
+        }
+
+        const showExportBounds = document.getElementById('showExportBounds');
+        if (showExportBounds && showExportBounds.checked) {
+            GridAlignment.createExportBoundary();
+        }
+
+        const toggleGrid = document.getElementById('toggleGrid');
+        if (toggleGrid && toggleGrid.checked) {
+            GridAlignment.createGridOverlay();
+        }
+
+        state.canvas.renderAll();
+
+        setTimeout(() => {
+            ZoomPan.centerWorkspace();
+        }, 100);
+    },
+
     setupKeyboardEvents() {
         document.addEventListener('keydown', function (e) {
+            if (e.target.tagName === 'INPUT' && e.target.type === 'number') {
+                return;
+            }
+
             if (e.ctrlKey || e.metaKey) {
                 if (e.key === 'c' && state.selectedElements.length > 0) {
                     e.preventDefault();
@@ -267,12 +356,20 @@ const EventHandlers = {
                     e.preventDefault();
                     EventHandlers.redo();
                 }
-            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+            } else if (e.key === 'Delete') {
                 e.preventDefault();
                 ImageManager.deleteSelectedElement();
             } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault();
                 ImageManager.moveSelectedElement(e.key);
+
+                if (state.alignmentTimeout) {
+                    clearTimeout(state.alignmentTimeout);
+                }
+                state.alignmentTimeout = setTimeout(() => {
+                    GridAlignment.clearAlignmentLines();
+                    state.alignmentTimeout = null;
+                }, 1000);
             } else if (e.key === '+' || e.key === '=') {
                 e.preventDefault();
                 ZoomPan.zoomCanvas(0.1);

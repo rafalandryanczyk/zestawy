@@ -1,6 +1,6 @@
 const config = {
-    workspaceSize: { width: 800, height: 800 },
-    exportSize: { width: 600, height: 600 },
+    workspaceSize: { width: 1200, height: 600 },
+    exportSize: { width: 1200, height: 600 },
 
     get exportMargin() {
         return {

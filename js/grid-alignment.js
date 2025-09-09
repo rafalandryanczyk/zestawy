@@ -43,7 +43,7 @@ const GridAlignment = {
         let gridSize, snapThreshold;
 
         if (state.snapMode === 'precise') {
-            gridSize = 5;
+            gridSize = 1;
             snapThreshold = 3;
         } else if (state.snapMode === 'normal') {
             gridSize = 10;
@@ -89,10 +89,12 @@ const GridAlignment = {
             const otherTop = otherBounds.top;
             const otherBottom = otherBounds.top + otherBounds.height;
 
-            if (Math.abs(objLeft - otherLeft) < state.snapDistance) {
+            if (Math.abs(objLeft - otherLeft) <= 1) {
+                const diff = Math.abs(objLeft - otherLeft);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([objLeft, 0, objLeft, state.canvas.height], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -102,10 +104,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objRight - otherRight) < state.snapDistance) {
+            if (Math.abs(objRight - otherRight) <= 1) {
+                const diff = Math.abs(objRight - otherRight);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([objRight, 0, objRight, state.canvas.height], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -115,10 +119,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objLeft - otherRight) < state.snapDistance) {
+            if (Math.abs(objLeft - otherRight) <= 1) {
+                const diff = Math.abs(objLeft - otherRight);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([objLeft, 0, objLeft, state.canvas.height], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -128,10 +134,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objRight - otherLeft) < state.snapDistance) {
+            if (Math.abs(objRight - otherLeft) <= 1) {
+                const diff = Math.abs(objRight - otherLeft);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([objRight, 0, objRight, state.canvas.height], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -141,10 +149,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objTop - otherTop) < state.snapDistance) {
+            if (Math.abs(objTop - otherTop) <= 1) {
+                const diff = Math.abs(objTop - otherTop);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([0, objTop, state.canvas.width, objTop], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -154,10 +164,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objBottom - otherBottom) < state.snapDistance) {
+            if (Math.abs(objBottom - otherBottom) <= 1) {
+                const diff = Math.abs(objBottom - otherBottom);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([0, objBottom, state.canvas.width, objBottom], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -167,10 +179,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objTop - otherBottom) < state.snapDistance) {
+            if (Math.abs(objTop - otherBottom) <= 1) {
+                const diff = Math.abs(objTop - otherBottom);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([0, objTop, state.canvas.width, objTop], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -180,10 +194,12 @@ const GridAlignment = {
                 state.canvas.add(line);
             }
 
-            if (Math.abs(objBottom - otherTop) < state.snapDistance) {
+            if (Math.abs(objBottom - otherTop) <= 1) {
+                const diff = Math.abs(objBottom - otherTop);
+                const color = diff === 0 ? '#00ff00' : '#ff0000';
                 const line = new fabric.Line([0, objBottom, state.canvas.width, objBottom], {
-                    stroke: '#ff0000',
-                    strokeWidth: 1,
+                    stroke: color,
+                    strokeWidth: diff === 0 ? 2 : 1,
                     selectable: false,
                     evented: false,
                     excludeFromExport: true,
@@ -235,27 +251,40 @@ const GridAlignment = {
     createExportBoundary() {
         if (state.exportBoundary) {
             state.canvas.remove(state.exportBoundary);
+            state.exportBoundary = null;
+        }
+    },
+
+    constrainObjectToCanvas(obj) {
+        if (!obj || obj.isAlignmentLine || obj.excludeFromExport || obj.isLabel) return;
+
+        const objBounds = obj.getBoundingRect();
+        const canvasWidth = state.canvas.width;
+        const canvasHeight = state.canvas.height;
+
+        let newLeft = obj.left;
+        let newTop = obj.top;
+
+        if (objBounds.left < 0) {
+            newLeft = obj.left - objBounds.left;
+        }
+        if (objBounds.top < 0) {
+            newTop = obj.top - objBounds.top;
+        }
+        if (objBounds.left + objBounds.width > canvasWidth) {
+            newLeft = obj.left - (objBounds.left + objBounds.width - canvasWidth);
+        }
+        if (objBounds.top + objBounds.height > canvasHeight) {
+            newTop = obj.top - (objBounds.top + objBounds.height - canvasHeight);
         }
 
-        const rect = new fabric.Rect({
-            left: config.exportMargin.left,
-            top: config.exportMargin.top,
-            width: config.exportSize.width,
-            height: config.exportSize.height,
-            fill: 'transparent',
-            stroke: '#ff6b6b',
-            strokeWidth: 2,
-            strokeDashArray: [10, 5],
-            selectable: false,
-            evented: false,
-            excludeFromExport: true,
-            isExportBoundary: true
-        });
-
-        state.exportBoundary = rect;
-        state.canvas.add(state.exportBoundary);
-        state.canvas.bringToFront(state.exportBoundary);
-        state.canvas.renderAll();
+        if (newLeft !== obj.left || newTop !== obj.top) {
+            obj.set({
+                left: newLeft,
+                top: newTop
+            });
+            obj.setCoords();
+        }
     },
 
     createGridOverlay() {
@@ -273,7 +302,7 @@ const GridAlignment = {
 
         let step;
         if (state.snapMode === 'precise') {
-            step = 5;
+            step = 10;
         } else if (state.snapMode === 'normal') {
             step = 10;
         } else {
@@ -313,7 +342,7 @@ const GridAlignment = {
                 top: 0,
                 selectable: false,
                 evented: false,
-                excludeFromExport: false,
+                excludeFromExport: true,
                 moveable: false,
                 lockMovementX: true,
                 lockMovementY: true
