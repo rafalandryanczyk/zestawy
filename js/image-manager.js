@@ -46,15 +46,15 @@ const ImageManager = {
     },
 
     updateArraysFromCanvas() {
-        state.oponyImgs = [null, null, null, null];
-        state.felgiImgs = [null, null, null, null];
+        state.oponyImgs.fill(null);
+        state.felgiImgs.fill(null);
         state.markaImg = null;
 
         state.canvas.getObjects().forEach(obj => {
             if (obj.data && !obj.isAlignmentLine && !obj.excludeFromExport && !obj.isLabel) {
-                if (obj.data.type === 'opona' && obj.data.index >= 0 && obj.data.index < 4) {
+                if (obj.data.type === 'opona' && obj.data.index >= 0 && obj.data.index < state.oponyImgs.length) {
                     state.oponyImgs[obj.data.index] = obj;
-                } else if (obj.data.type === 'felga' && obj.data.index >= 0 && obj.data.index < 4) {
+                } else if (obj.data.type === 'felga' && obj.data.index >= 0 && obj.data.index < state.felgiImgs.length) {
                     state.felgiImgs[obj.data.index] = obj;
                 } else if (obj.data.type === 'marka') {
                     state.markaImg = obj;
@@ -99,6 +99,9 @@ const ImageManager = {
             } else if (element.data.type === 'felga') {
                 state.copiedFelga = elementData;
                 state.lastCopiedType = 'felga';
+            } else if (element.data.type === 'marka') {
+                state.copiedMarka = elementData;
+                state.lastCopiedType = 'marka';
             }
 
             console.log('Element copied:', elementData);
@@ -171,6 +174,8 @@ const ImageManager = {
             message = 'Opona została skopiowana do schowka';
         } else if (type === 'felga') {
             message = 'Felga została skopiowana do schowka';
+        } else if (type === 'marka') {
+            message = 'Marka została skopiowana do schowka';
         } else if (type === 'group') {
             message = 'Grupa elementów została skopiowana do schowka';
         }
@@ -190,42 +195,77 @@ const ImageManager = {
                 elementData = state.copiedOpona;
             } else if (type === 'felga' && state.copiedFelga) {
                 elementData = state.copiedFelga;
+            } else if (type === 'marka' && state.copiedMarka) {
+                elementData = state.copiedMarka;
             } else {
                 return;
             }
 
             fabric.Image.fromURL(elementData.src, function (img) {
-                const newIndex = ImageManager.findNextAvailableIndex(type);
-                if (newIndex === -1) {
-                    alert(`Nie można dodać więcej ${type === 'opona' ? 'opon' : 'felg'}. Maksymalnie 4.`);
-                    return;
+                if (type === 'marka') {
+                    if (state.markaImg) {
+                        const oldImg = state.markaImg;
+                        state.canvas.remove(oldImg);
+                        if (oldImg._originalElement && oldImg._originalElement.src && oldImg._originalElement.src.startsWith('blob:')) {
+                            URL.revokeObjectURL(oldImg._originalElement.src);
+                        }
+                        oldImg.dispose && oldImg.dispose();
+                    }
+                } else {
+                    const newIndex = ImageManager.findNextAvailableIndex(type);
+                    if (newIndex === -1) {
+                        alert(`Nie można dodać więcej ${type === 'opona' ? 'opon' : 'felg'}. Osiągnięto maksymalny limit.`);
+                        return;
+                    }
                 }
 
                 img._originalElement = { src: elementData.src };
-                img.set({
-                    left: elementData.left + 20,
-                    top: elementData.top + 20,
-                    scaleX: elementData.scaleX,
-                    scaleY: elementData.scaleY,
-                    angle: elementData.angle,
-                    selectable: true,
-                    hasControls: true,
-                    hasBorders: true,
-                    data: { type: type, index: newIndex }
-                });
 
-                state.canvas.add(img);
-                state.canvas.setActiveObject(img);
+                if (type === 'marka') {
+                    img.set({
+                        left: elementData.left + 20,
+                        top: elementData.top + 20,
+                        scaleX: elementData.scaleX,
+                        scaleY: elementData.scaleY,
+                        angle: elementData.angle,
+                        selectable: true,
+                        hasControls: true,
+                        hasBorders: true,
+                        data: { type: type }
+                    });
 
-                if (type === 'opona') {
-                    state.oponyImgs[newIndex] = img;
-                    state.canvas.sendToBack(img);
-                } else {
-                    state.felgiImgs[newIndex] = img;
+                    state.markaImg = img;
+                    state.canvas.add(img);
                     state.canvas.bringToFront(img);
+                    ElementManager.onElementAdded(type, null);
+                } else {
+                    const newIndex = ImageManager.findNextAvailableIndex(type);
+                    img.set({
+                        left: elementData.left + 20,
+                        top: elementData.top + 20,
+                        scaleX: elementData.scaleX,
+                        scaleY: elementData.scaleY,
+                        angle: elementData.angle,
+                        selectable: true,
+                        hasControls: true,
+                        hasBorders: true,
+                        data: { type: type, index: newIndex }
+                    });
+
+                    state.canvas.add(img);
+
+                    if (type === 'opona') {
+                        state.oponyImgs[newIndex] = img;
+                        state.canvas.sendToBack(img);
+                    } else {
+                        state.felgiImgs[newIndex] = img;
+                        state.canvas.bringToFront(img);
+                    }
+
+                    ElementManager.onElementAdded(type, newIndex);
                 }
 
-                ElementManager.onElementAdded(type, newIndex);
+                state.canvas.setActiveObject(img);
                 GridAlignment.clearAlignmentLines();
                 state.canvas.renderAll();
             });
@@ -243,7 +283,7 @@ const ImageManager = {
             fabric.Image.fromURL(elementData.src, function (img) {
                 const newIndex = ImageManager.findNextAvailableIndex(elementData.type);
                 if (newIndex === -1) {
-                    console.log(`Nie można dodać więcej ${elementData.type === 'opona' ? 'opon' : 'felg'}. Maksymalnie 4.`);
+                    console.log(`Nie można dodać więcej ${elementData.type === 'opona' ? 'opon' : 'felg'}. Osiągnięto maksymalny limit.`);
                     return;
                 }
 
@@ -288,7 +328,7 @@ const ImageManager = {
 
     findNextAvailableIndex(type) {
         const array = type === 'opona' ? state.oponyImgs : state.felgiImgs;
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < array.length; i++) {
             if (array[i] === null) {
                 return i;
             }
@@ -319,6 +359,7 @@ const ImageManager = {
                 state.rimSizes[elementIndex] = 150;
             } else if (elementType === 'marka') {
                 state.markaImg = null;
+                state.brandSize = 100;
             }
 
             element.dispose && element.dispose();
@@ -327,6 +368,7 @@ const ImageManager = {
         state.selectedElements = [];
         ElementManager.updateTireItemVisibility();
         ElementManager.updateRimItemVisibility();
+        ElementManager.updateBrandVisibility();
         GridAlignment.clearAlignmentLines();
         state.canvas.renderAll();
     },
@@ -356,22 +398,38 @@ const ImageManager = {
 
         if (activeObject.type === 'activeSelection') {
             const objects = activeObject.getObjects();
-            objects.forEach(element => {
-                element.set({
-                    left: element.left + deltaX,
-                    top: element.top + deltaY
-                });
-                GridAlignment.constrainObjectToCanvas(element);
-                if (state.snapToGrid) {
-                    GridAlignment.snapToGridPosition(element);
-                }
-                element.setCoords();
-            });
+
+            const groupBounds = activeObject.getBoundingRect();
+            const canvasWidth = state.canvas.width;
+            const canvasHeight = state.canvas.height;
+
+            let constrainedDeltaX = deltaX;
+            let constrainedDeltaY = deltaY;
+
+            if (groupBounds.left + deltaX < 0) {
+                constrainedDeltaX = -groupBounds.left;
+            }
+            if (groupBounds.top + deltaY < 0) {
+                constrainedDeltaY = -groupBounds.top;
+            }
+            if (groupBounds.left + groupBounds.width + deltaX > canvasWidth) {
+                constrainedDeltaX = canvasWidth - (groupBounds.left + groupBounds.width);
+            }
+            if (groupBounds.top + groupBounds.height + deltaY > canvasHeight) {
+                constrainedDeltaY = canvasHeight - (groupBounds.top + groupBounds.height);
+            }
 
             activeObject.set({
-                left: activeObject.left + deltaX,
-                top: activeObject.top + deltaY
+                left: activeObject.left + constrainedDeltaX,
+                top: activeObject.top + constrainedDeltaY
             });
+
+            if (state.snapToGrid) {
+                objects.forEach(element => {
+                    GridAlignment.snapToGridPosition(element);
+                });
+            }
+
             activeObject.setCoords();
 
             if (objects.length > 0) {

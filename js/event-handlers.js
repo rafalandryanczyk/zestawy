@@ -268,26 +268,25 @@ const EventHandlers = {
 
     updateCanvasSize(selectedValue) {
         let exportWidth, exportHeight;
-        const margin = 200;
 
-        if (selectedValue === '1200x600') {
-            exportWidth = 1200;
+        if (selectedValue === '1000x600') {
+            exportWidth = 1000;
             exportHeight = 600;
         } else if (selectedValue === 'custom') {
             const exportWidthInput = document.getElementById('exportWidth');
             const exportHeightInput = document.getElementById('exportHeight');
-            exportWidth = parseInt(exportWidthInput?.value || '1200', 10);
+            exportWidth = parseInt(exportWidthInput?.value || '1000', 10);
             exportHeight = parseInt(exportHeightInput?.value || '600', 10);
         } else {
-            const side = parseInt(selectedValue || '1200', 10);
+            const side = parseInt(selectedValue || '1000', 10);
             exportWidth = side;
             exportHeight = side;
         }
 
         config.exportSize.width = exportWidth;
         config.exportSize.height = exportHeight;
-        config.workspaceSize.width = exportWidth + margin;
-        config.workspaceSize.height = exportHeight + margin;
+        config.workspaceSize.width = exportWidth;
+        config.workspaceSize.height = exportHeight;
 
         state.canvas.setDimensions({
             width: config.workspaceSize.width,
@@ -320,6 +319,11 @@ const EventHandlers = {
             GridAlignment.createGridOverlay();
         }
 
+        const workspaceSizeInfo = document.querySelector('.workspace-size-info');
+        if (workspaceSizeInfo) {
+            workspaceSizeInfo.textContent = `${config.workspaceSize.width}x${config.workspaceSize.height}px`;
+        }
+
         state.canvas.renderAll();
 
         setTimeout(() => {
@@ -336,7 +340,7 @@ const EventHandlers = {
             if (e.ctrlKey || e.metaKey) {
                 if (e.key === 'c' && state.selectedElements.length > 0) {
                     e.preventDefault();
-                    const validElements = state.selectedElements.filter(el => el.data && (el.data.type === 'opona' || el.data.type === 'felga'));
+                    const validElements = state.selectedElements.filter(el => el.data && (el.data.type === 'opona' || el.data.type === 'felga' || el.data.type === 'marka'));
                     if (validElements.length > 0) {
                         ImageManager.copyElement(validElements);
                     }
@@ -346,6 +350,8 @@ const EventHandlers = {
                         ImageManager.pasteElement('opona');
                     } else if (state.lastCopiedType === 'felga' && state.copiedFelga) {
                         ImageManager.pasteElement('felga');
+                    } else if (state.lastCopiedType === 'marka' && state.copiedMarka) {
+                        ImageManager.pasteElement('marka');
                     } else if (state.lastCopiedType === 'group' && state.copiedGroup) {
                         ImageManager.pasteElement('group');
                     }
@@ -415,6 +421,11 @@ const EventHandlers = {
             GridAlignment.toggleSnapToGrid();
         });
 
+        document.getElementById('spacingGuidesToggleBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            GridAlignment.toggleSpacingGuides();
+        });
+
         document.querySelectorAll('[data-snap-mode]').forEach(item => {
             item.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -472,6 +483,11 @@ const EventHandlers = {
         ElementManager.setupEventHandlers();
 
         this.saveToHistory();
+
+        const workspaceSizeInfo = document.querySelector('.workspace-size-info');
+        if (workspaceSizeInfo) {
+            workspaceSizeInfo.textContent = `${config.workspaceSize.width}x${config.workspaceSize.height}px`;
+        }
 
         setTimeout(() => {
             ZoomPan.centerWorkspace();

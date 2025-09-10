@@ -99,7 +99,6 @@
 
         canvas {
             border: none;
-            background: transparent !important;
         }
 
 
@@ -341,50 +340,6 @@
                                     </div>
                                 </div>
                                 <div id="oponyManager">
-                                    <div class="tire-item" data-index="0" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="tire-label fw-semibold me-3">Opona 1</span>
-                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
-                                                placeholder="200" min="50" max="1000" step="1" value="200"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm tire-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="tire-item" data-index="1" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="tire-label fw-semibold me-3">Opona 2</span>
-                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
-                                                placeholder="200" min="50" max="1000" step="1" value="200"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm tire-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="tire-item" data-index="2" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="tire-label fw-semibold me-3">Opona 3</span>
-                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
-                                                placeholder="200" min="50" max="1000" step="1" value="200"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm tire-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="tire-item" data-index="3" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="tire-label fw-semibold me-3">Opona 4</span>
-                                            <input type="number" class="form-control form-control-sm me-2 tire-size"
-                                                placeholder="200" min="50" max="1000" step="1" value="200"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm tire-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -402,50 +357,6 @@
                                     </div>
                                 </div>
                                 <div id="felgiManager">
-                                    <div class="rim-item" data-index="0" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="rim-label fw-semibold me-3">Felga 1</span>
-                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
-                                                placeholder="150" min="50" max="1000" step="1" value="150"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm rim-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="rim-item" data-index="1" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="rim-label fw-semibold me-3">Felga 2</span>
-                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
-                                                placeholder="150" min="50" max="1000" step="1" value="150"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm rim-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="rim-item" data-index="2" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="rim-label fw-semibold me-3">Felga 3</span>
-                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
-                                                placeholder="150" min="50" max="1000" step="1" value="150"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm rim-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="rim-item" data-index="3" style="display: none;">
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="rim-label fw-semibold me-3">Felga 4</span>
-                                            <input type="number" class="form-control form-control-sm me-2 rim-size"
-                                                placeholder="150" min="50" max="1000" step="1" value="150"
-                                                style="max-width: 120px;">
-                                            <button class="btn btn-outline-danger btn-sm rim-remove">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -462,6 +373,15 @@
                                         <div class="upload-status">Załadowano</div>
                                         <i class="bi bi-plus-circle" style="font-size: 1.2rem; color: #667eea;"></i>
                                         <span class="fw-semibold">Dodaj markę</span>
+                                    </div>
+                                </div>
+                                <div id="markaManager" style="display: none;">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="fw-semibold me-3">Rozmiar marki:</span>
+                                        <input type="number" id="brandSize" class="form-control form-control-sm me-2"
+                                            placeholder="100" min="20" max="500" step="1" value="100"
+                                            style="max-width: 120px;">
+                                        <span class="text-muted small">px</span>
                                     </div>
                                 </div>
                             </div>
@@ -503,6 +423,10 @@
                                             <i class="bi bi-check2 me-2" id="snapToggleCheck"
                                                 style="visibility: hidden;"></i>Przyciąganie do siatki
                                         </a></li>
+                                    <li><a class="dropdown-item" href="javascript:void(0)" id="spacingGuidesToggleBtn">
+                                            <i class="bi bi-check2 me-2" id="spacingGuidesToggleCheck"
+                                                style="visibility: visible;"></i>Linie pomocnicze odstępów
+                                        </a></li>
                                 </ul>
                             </div>
                             <div class="dropdown">
@@ -528,7 +452,7 @@
                         </div>
                     </div>
                     <div id="canvasWrap">
-                        <canvas id="zestaw" width="1200" height="600"></canvas>
+                        <canvas id="zestaw" width="1000" height="600"></canvas>
                     </div>
                     <div class="mt-2 text-center">
                         <small class="text-muted">
@@ -580,13 +504,17 @@
                                     <i class="bi bi-aspect-ratio me-1"></i>Rozmiar eksportu
                                 </label>
                                 <select id="exportSize" class="form-select">
-                                    <option value="1200x600" selected>1200 x 600 (panorama)</option>
-                                    <option value="1200">Allegro miniatura (1200 x 1200)</option>
+                                    <option value="1000x600" selected>1000 x 600 (domyślny)</option>
                                     <option value="600">600 x 600</option>
                                     <option value="800">800 x 800</option>
+                                    <option value="1200">1200 x 1200</option>
                                     <option value="1600">1600 x 1600</option>
                                     <option value="custom">Własny rozmiar</option>
                                 </select>
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    <span class="workspace-size-info">Obszar roboczy = obszar eksportu</span>
+                                </small>
                             </div>
                         </div>
 
@@ -605,7 +533,7 @@
                         <div class="col-md-6">
                             <div class="control-group">
                                 <label for="exportWidth" class="form-label fw-semibold">Szerokość (px)</label>
-                                <input type="number" id="exportWidth" class="form-control" min="1" value="1200">
+                                <input type="number" id="exportWidth" class="form-control" min="1" value="1000">
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -634,12 +562,14 @@
                         </div>
                         <div class="col-md-6 col-lg-4">
                             <div class="control-group">
-                                <div class="form-check mt-4">
-                                    <input type="checkbox" id="preserveSize" class="form-check-input" checked>
-                                    <label for="preserveSize" class="form-check-label fw-semibold">
-                                        <i class="bi bi-aspect-ratio me-1"></i>Zachowaj rozmiary elementów
-                                    </label>
-                                </div>
+                                <label for="scaleMode" class="form-label fw-semibold">
+                                    <i class="bi bi-aspect-ratio me-1"></i>Tryb skalowania
+                                </label>
+                                <select id="scaleMode" class="form-select">
+                                    <option value="fit">Dopasuj z zachowaniem proporcji</option>
+                                    <option value="stretch">Rozciągnij na pełny rozmiar</option>
+                                    <option value="crop">Wytnij do rozmiaru</option>
+                                </select>
                             </div>
                         </div>
                         <div class="col-md-6 col-lg-4">

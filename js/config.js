@@ -1,11 +1,11 @@
 const config = {
-    workspaceSize: { width: 1200, height: 600 },
-    exportSize: { width: 1200, height: 600 },
+    workspaceSize: { width: 1000, height: 600 },
+    exportSize: { width: 1000, height: 600 },
 
     get exportMargin() {
         return {
-            left: (this.workspaceSize.width - this.exportSize.width) / 2,
-            top: (this.workspaceSize.height - this.exportSize.height) / 2
+            left: 0,
+            top: 0
         };
     },
 
@@ -74,12 +74,13 @@ const config = {
 
 const state = {
     canvas: null,
-    oponyImgs: [null, null, null, null],
-    felgiImgs: [null, null, null, null],
+    oponyImgs: new Array(20).fill(null),
+    felgiImgs: new Array(20).fill(null),
     markaImg: null,
     currentTemplate: null,
     copiedOpona: null,
     copiedFelga: null,
+    copiedMarka: null,
     copiedGroup: null,
     lastCopiedType: null,
     selectedElements: [],
@@ -96,11 +97,14 @@ const state = {
     gridOverlay: null,
     exportBoundary: null,
     alignmentTimeout: null,
-    tireSizes: [200, 200, 200, 200],
-    rimSizes: [150, 150, 150, 150]
+    tireSizes: new Array(20).fill(200),
+    rimSizes: new Array(20).fill(150),
+    brandSize: 100,
+    showSpacingGuides: true
 };
 
 function initializeState() {
     state.canvas = new fabric.Canvas('zestaw');
+    state.canvas.setBackgroundColor('#ffffff');
     state.currentTemplate = config.defaultTemplate;
 }

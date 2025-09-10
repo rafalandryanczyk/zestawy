@@ -127,8 +127,19 @@ const Templates = {
         if (!img || !data) return;
 
         if (preserveSize) {
-            const currentWidth = img.getScaledWidth();
-            const currentHeight = img.getScaledHeight();
+            let currentWidth = img.getScaledWidth();
+            let currentHeight = img.getScaledHeight();
+
+            if (img.data && img.data.type === 'marka') {
+                const scale = state.brandSize / Math.max(img.width, img.height);
+                img.set({
+                    scaleX: scale,
+                    scaleY: scale
+                });
+                currentWidth = img.getScaledWidth();
+                currentHeight = img.getScaledHeight();
+            }
+
             img.set({
                 left: config.exportMargin.left + data.centerX * config.exportSize.width - currentWidth / 2,
                 top: config.exportMargin.top + data.centerY * config.exportSize.height - currentHeight / 2,
@@ -253,8 +264,10 @@ const Templates = {
                 const preserveSizeCheckbox = document.getElementById('preserveSize');
                 const preserveSize = preserveSizeCheckbox ? preserveSizeCheckbox.checked : true;
 
-                for (let i = 0; i < 4; i++) {
+                for (let i = 0; i < state.oponyImgs.length; i++) {
                     Templates.applyTemplateIfAvailable('opona', i, preserveSize);
+                }
+                for (let i = 0; i < state.felgiImgs.length; i++) {
                     Templates.applyTemplateIfAvailable('felga', i, preserveSize);
                 }
                 Templates.applyTemplateIfAvailable('marka', null, preserveSize);
