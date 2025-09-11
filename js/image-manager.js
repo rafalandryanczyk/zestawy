@@ -353,10 +353,10 @@ const ImageManager = {
 
             if (elementType === 'opona' && elementIndex !== null) {
                 state.oponyImgs[elementIndex] = null;
-                state.tireSizes[elementIndex] = 200;
+                state.tireSizes[elementIndex] = 300;
             } else if (elementType === 'felga' && elementIndex !== null) {
                 state.felgiImgs[elementIndex] = null;
-                state.rimSizes[elementIndex] = 150;
+                state.rimSizes[elementIndex] = 200;
             } else if (elementType === 'marka') {
                 state.markaImg = null;
                 state.brandSize = 100;

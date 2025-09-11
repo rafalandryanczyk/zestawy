@@ -46,7 +46,7 @@ const ElementManager = {
             <div class="d-flex align-items-center mb-2">
                 <span class="tire-label fw-semibold me-3">Opona ${index + 1}</span>
                 <input type="number" class="form-control form-control-sm me-2 tire-size"
-                    placeholder="200" min="50" max="1000" step="1" value="200"
+                    placeholder="300" min="50" max="1000" step="1" value="300"
                     style="max-width: 120px;">
                 <button class="btn btn-outline-danger btn-sm tire-remove">
                     <i class="bi bi-trash"></i>
@@ -67,7 +67,7 @@ const ElementManager = {
             <div class="d-flex align-items-center mb-2">
                 <span class="rim-label fw-semibold me-3">Felga ${index + 1}</span>
                 <input type="number" class="form-control form-control-sm me-2 rim-size"
-                    placeholder="150" min="50" max="1000" step="1" value="150"
+                    placeholder="200" min="50" max="1000" step="1" value="200"
                     style="max-width: 120px;">
                 <button class="btn btn-outline-danger btn-sm rim-remove">
                     <i class="bi bi-trash"></i>
@@ -112,7 +112,7 @@ const ElementManager = {
 
         if (sizeInput) {
             sizeInput.addEventListener('input', (e) => {
-                const pixelSize = parseInt(e.target.value) || 200;
+                const pixelSize = parseInt(e.target.value) || 300;
                 state.tireSizes[index] = pixelSize;
                 this.updateElementSize('opona', index, pixelSize);
             });
@@ -140,7 +140,7 @@ const ElementManager = {
 
         if (sizeInput) {
             sizeInput.addEventListener('input', (e) => {
-                const pixelSize = parseInt(e.target.value) || 150;
+                const pixelSize = parseInt(e.target.value) || 200;
                 state.rimSizes[index] = pixelSize;
                 this.updateElementSize('felga', index, pixelSize);
             });
@@ -231,10 +231,10 @@ const ElementManager = {
 
             if (elementType === 'opona') {
                 state.oponyImgs[index] = null;
-                state.tireSizes[index] = 200;
+                state.tireSizes[index] = 300;
             } else {
                 state.felgiImgs[index] = null;
-                state.rimSizes[index] = 150;
+                state.rimSizes[index] = 200;
             }
 
             this.updateTireItemVisibility();

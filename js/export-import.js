@@ -139,7 +139,13 @@ const ExportImport = {
                         hasBorders: true,
                         data: { type: 'opona', index: slotIndex }
                     });
-                    state.oponyImgs[slotIndex].scaleToWidth(config.exportSize.width * 0.3);
+                    const tireSize = 300;
+                    const scale = tireSize / Math.max(img.width, img.height);
+                    state.oponyImgs[slotIndex].set({
+                        scaleX: scale,
+                        scaleY: scale
+                    });
+                    state.tireSizes[slotIndex] = tireSize;
                     state.oponyImgs[slotIndex].set({
                         left: config.exportMargin.left + config.exportSize.width / 2 - state.oponyImgs[slotIndex].getScaledWidth() / 2,
                         top: config.exportMargin.top + config.exportSize.height / 2 - state.oponyImgs[slotIndex].getScaledHeight() / 2
@@ -147,13 +153,7 @@ const ExportImport = {
                     state.canvas.add(state.oponyImgs[slotIndex]);
                     state.canvas.sendToBack(state.oponyImgs[slotIndex]);
                     state.canvas.setActiveObject(state.oponyImgs[slotIndex]);
-                    Templates.applyTemplateIfAvailable('opona', slotIndex, false);
                     ElementManager.onElementAdded('opona', slotIndex);
-
-                    const templateSelect = document.getElementById('templateSelect');
-                    if (templateSelect && templateSelect.value === 'auto') {
-                        setTimeout(() => Templates.applyAutomaticLayout(), 100);
-                    }
 
                     state.canvas.renderAll();
                 });
@@ -190,7 +190,13 @@ const ExportImport = {
                 const slotIndex = availableSlots[fileIndex];
                 ImageManager.loadImage(file, function (img) {
                     state.felgiImgs[slotIndex] = img;
-                    state.felgiImgs[slotIndex].scale(0.6);
+                    const rimSize = 200;
+                    const scale = rimSize / Math.max(img.width, img.height);
+                    state.felgiImgs[slotIndex].set({
+                        scaleX: scale,
+                        scaleY: scale
+                    });
+                    state.rimSizes[slotIndex] = rimSize;
                     state.felgiImgs[slotIndex].set({
                         left: config.exportMargin.left + config.exportSize.width / 2 - state.felgiImgs[slotIndex].getScaledWidth() / 2,
                         top: config.exportMargin.top + config.exportSize.height / 2 - state.felgiImgs[slotIndex].getScaledHeight() / 2,
@@ -202,13 +208,7 @@ const ExportImport = {
                     state.canvas.add(state.felgiImgs[slotIndex]);
                     state.canvas.bringToFront(state.felgiImgs[slotIndex]);
                     state.canvas.setActiveObject(state.felgiImgs[slotIndex]);
-                    Templates.applyTemplateIfAvailable('felga', slotIndex, false);
                     ElementManager.onElementAdded('felga', slotIndex);
-
-                    const templateSelect = document.getElementById('templateSelect');
-                    if (templateSelect && templateSelect.value === 'auto') {
-                        setTimeout(() => Templates.applyAutomaticLayout(), 100);
-                    }
 
                     state.canvas.renderAll();
                 });
@@ -232,7 +232,9 @@ const ExportImport = {
                     oldImg.dispose && oldImg.dispose();
                 }
                 state.markaImg = img;
-                const scale = state.brandSize / Math.max(img.width, img.height);
+                const brandSize = 100;
+                const scale = brandSize / Math.max(img.width, img.height);
+                state.brandSize = brandSize;
                 state.markaImg.set({
                     scaleX: scale,
                     scaleY: scale,
@@ -247,7 +249,6 @@ const ExportImport = {
                 state.canvas.bringToFront(state.markaImg);
                 state.canvas.setActiveObject(state.markaImg);
                 ElementManager.onElementAdded('marka', null);
-                Templates.applyTemplateIfAvailable('marka', null, false);
                 state.canvas.renderAll();
             });
         });

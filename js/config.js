@@ -97,8 +97,8 @@ const state = {
     gridOverlay: null,
     exportBoundary: null,
     alignmentTimeout: null,
-    tireSizes: new Array(20).fill(200),
-    rimSizes: new Array(20).fill(150),
+    tireSizes: new Array(20).fill(300),
+    rimSizes: new Array(20).fill(200),
     brandSize: 100,
     showSpacingGuides: true
 };
