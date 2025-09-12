@@ -387,6 +387,27 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-12">
+                            <div class="control-group">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0"><i class="bi bi-images me-2"></i>Dowolne obrazki <span
+                                            class="badge bg-info">Dodatkowe</span></h5>
+                                    <div class="upload-card inline">
+                                        <input type="file" id="customImagesInput" accept="image/*" multiple>
+                                        <div class="upload-status" id="customImagesStatus">Załadowano</div>
+                                        <i class="bi bi-plus-circle" style="font-size: 1.2rem; color: #667eea;"></i>
+                                        <span class="fw-semibold">Dodaj obrazki</span>
+                                        <div class="file-count" id="customImagesCount" style="font-size: 0.75rem;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="customImagesManager">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="canvas-section">
@@ -504,16 +525,17 @@
                                     <i class="bi bi-aspect-ratio me-1"></i>Rozmiar eksportu
                                 </label>
                                 <select id="exportSize" class="form-select">
-                                    <option value="1000x600" selected>1000 x 600 (domyślny)</option>
+                                    <option value="1000x600">1000 x 600</option>
                                     <option value="600">600 x 600</option>
                                     <option value="800">800 x 800</option>
                                     <option value="1200">1200 x 1200</option>
                                     <option value="1600">1600 x 1600</option>
+                                    <option value="auto" selected>Automatyczny dobór (domyślny)</option>
                                     <option value="custom">Własny rozmiar</option>
                                 </select>
                                 <small class="text-muted">
                                     <i class="bi bi-info-circle me-1"></i>
-                                    <span class="workspace-size-info">Obszar roboczy = obszar eksportu</span>
+                                    <span class="workspace-size-info">Obszar roboczy: 1000x600px</span>
                                 </small>
                             </div>
                         </div>
@@ -544,20 +566,51 @@
                         </div>
                     </div>
 
+                    <div class="row g-3 mt-2" id="autoSizeGroup">
+                        <div class="col-md-6">
+                            <div class="control-group">
+                                <label for="autoMargin" class="form-label fw-semibold">
+                                    <i class="bi bi-arrows-expand me-1"></i>Margines (px)
+                                </label>
+                                <input type="number" id="autoMargin" class="form-control" min="0" max="200" value="20">
+                                <small class="text-muted">Margines dodawany do wykrytych granic elementów</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="control-group">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" id="autoSquare" class="form-check-input">
+                                    <label for="autoSquare" class="form-check-label fw-semibold">
+                                        <i class="bi bi-square me-1"></i>Wymuś format kwadratowy
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row g-3 mt-2">
                         <div class="col-md-6 col-lg-4">
                             <div class="control-group">
                                 <label for="templateSelect" class="form-label fw-semibold">
                                     <i class="bi bi-grid-3x3-gap me-1"></i>Szablon układu
                                 </label>
-                                <select id="templateSelect" class="form-select">
-                                    <option value="none" selected>Brak szablonu</option>
-                                    <option value="auto">Automatyczny</option>
-                                    <option value="single">Pojedynczy (1x1)</option>
-                                    <option value="double">Podwójny (1x2)</option>
-                                    <option value="triple">Potrójny (1x3)</option>
-                                    <option value="quad">Poczwórny (2x2)</option>
-                                </select>
+                                <div class="d-flex gap-2">
+                                    <select id="templateSelect" class="form-select">
+                                        <option value="none" selected>Brak szablonu</option>
+                                        <option value="auto">Automatyczny</option>
+                                        <option value="single">Pojedynczy (1x1)</option>
+                                        <option value="double">Podwójny (1x2)</option>
+                                        <option value="triple">Poczwórny (1x4)</option>
+                                        <option value="quad">Poczwórny (2x2)</option>
+                                        <option value="przyklad0">Przykład 1 (2 opony + 1 felga)</option>
+                                        <option value="przyklad1">Przykład 2 (4 opony + 1 felga)</option>
+                                        <option value="fiveWheelsPlusOne">Przykład 3 (6 opon + 5 felg)</option>
+                                    </select>
+                                    <button id="refreshTemplateBtn" class="btn btn-outline-secondary"
+                                        title="Odśwież aktualny szablon">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <div class="col-md-6 col-lg-4">
@@ -589,6 +642,32 @@
                                     <label for="toggleGrid" class="form-check-label fw-semibold">
                                         <i class="bi bi-grid me-1"></i>Pokaż siatkę pomocniczą
                                     </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" id="preserveSize" class="form-check-input" checked>
+                                    <label for="preserveSize" class="form-check-label fw-semibold">
+                                        <i class="bi bi-aspect-ratio me-1"></i>Zachowaj oryginalne rozmiary
+                                    </label>
+                                    <small class="form-text text-muted d-block">
+                                        Gdy odznaczone, elementy zostaną dopasowane do szablonu
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <div class="control-group">
+                                <div class="form-check mt-4">
+                                    <input type="checkbox" id="useExactDimensions" class="form-check-input" checked>
+                                    <label for="useExactDimensions" class="form-check-label fw-semibold">
+                                        <i class="bi bi-rulers me-1"></i>Użyj dokładnych rozmiarów z szablonu
+                                    </label>
+                                    <small class="form-text text-muted d-block">
+                                        Odtwarza rozmiary elementów 1:1 z zapisanego szablonu
+                                    </small>
                                 </div>
                             </div>
                         </div>

@@ -139,6 +139,10 @@ const EventHandlers = {
         state.canvas.on('object:moving', function (e) {
             GridAlignment.constrainObjectToCanvas(e.target);
 
+            if (e.target.data && e.target.data.type === 'marka') {
+                GridAlignment.constrainBrandToCanvas();
+            }
+
             if (state.snapToGrid) {
                 GridAlignment.snapToGridPosition(e.target);
             }
@@ -155,6 +159,10 @@ const EventHandlers = {
         state.canvas.on('object:moved', function (e) {
             GridAlignment.constrainObjectToCanvas(e.target);
 
+            if (e.target.data && e.target.data.type === 'marka') {
+                GridAlignment.constrainBrandToCanvas();
+            }
+
             if (state.alignmentTimeout) {
                 clearTimeout(state.alignmentTimeout);
                 state.alignmentTimeout = null;
@@ -165,6 +173,10 @@ const EventHandlers = {
 
         state.canvas.on('object:scaling', function (e) {
             GridAlignment.constrainObjectToCanvas(e.target);
+
+            if (e.target.data && e.target.data.type === 'marka') {
+                GridAlignment.constrainBrandToCanvas();
+            }
 
             if (state.alignmentTimeout) {
                 clearTimeout(state.alignmentTimeout);
@@ -178,6 +190,10 @@ const EventHandlers = {
 
         state.canvas.on('object:scaled', function (e) {
             GridAlignment.constrainObjectToCanvas(e.target);
+
+            if (e.target.data && e.target.data.type === 'marka') {
+                GridAlignment.constrainBrandToCanvas();
+            }
 
             if (state.alignmentTimeout) {
                 clearTimeout(state.alignmentTimeout);
@@ -243,9 +259,11 @@ const EventHandlers = {
 
         const sizeSelect = document.getElementById('exportSize');
         const customSizeGroup = document.getElementById('customSizeGroup');
-        if (sizeSelect && customSizeGroup) {
+        const autoSizeGroup = document.getElementById('autoSizeGroup');
+        if (sizeSelect && customSizeGroup && autoSizeGroup) {
             sizeSelect.addEventListener('change', function (e) {
                 customSizeGroup.style.display = e.target.value === 'custom' ? 'flex' : 'none';
+                autoSizeGroup.style.display = e.target.value === 'auto' ? 'flex' : 'none';
                 EventHandlers.updateCanvasSize(e.target.value);
             });
         }
@@ -264,6 +282,50 @@ const EventHandlers = {
                 }
             });
         }
+
+        const autoMarginInput = document.getElementById('autoMargin');
+        const autoSquareInput = document.getElementById('autoSquare');
+        if (autoMarginInput && autoSquareInput) {
+            autoMarginInput.addEventListener('change', function () {
+                if (sizeSelect && sizeSelect.value === 'auto') {
+                    EventHandlers.updateCanvasSize('auto');
+                }
+            });
+            autoSquareInput.addEventListener('change', function () {
+                if (sizeSelect && sizeSelect.value === 'auto') {
+                    EventHandlers.updateCanvasSize('auto');
+                }
+            });
+        }
+    },
+
+    calculateElementsBounds() {
+        const objects = state.canvas.getObjects().filter(obj =>
+            !obj.excludeFromExport &&
+            !obj.isAlignmentLine &&
+            !obj.isLabel &&
+            obj.data &&
+            (obj.data.type === 'opona' || obj.data.type === 'felga' || obj.data.type === 'custom' || obj.data.type === 'marka')
+        );
+
+        if (objects.length === 0) {
+            return { minX: 0, minY: 0, maxX: 1000, maxY: 600 };
+        }
+
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+
+        objects.forEach(obj => {
+            const bounds = obj.getBoundingRect();
+            minX = Math.min(minX, bounds.left);
+            minY = Math.min(minY, bounds.top);
+            maxX = Math.max(maxX, bounds.left + bounds.width);
+            maxY = Math.max(maxY, bounds.top + bounds.height);
+        });
+
+        return { minX, minY, maxX, maxY };
     },
 
     updateCanvasSize(selectedValue) {
@@ -277,6 +339,9 @@ const EventHandlers = {
             const exportHeightInput = document.getElementById('exportHeight');
             exportWidth = parseInt(exportWidthInput?.value || '1000', 10);
             exportHeight = parseInt(exportHeightInput?.value || '600', 10);
+        } else if (selectedValue === 'auto') {
+            exportWidth = 1000;
+            exportHeight = 600;
         } else {
             const side = parseInt(selectedValue || '1000', 10);
             exportWidth = side;
@@ -321,7 +386,11 @@ const EventHandlers = {
 
         const workspaceSizeInfo = document.querySelector('.workspace-size-info');
         if (workspaceSizeInfo) {
-            workspaceSizeInfo.textContent = `${config.workspaceSize.width}x${config.workspaceSize.height}px`;
+            if (selectedValue === 'auto') {
+                workspaceSizeInfo.textContent = 'Obszar roboczy: 1000x600px';
+            } else {
+                workspaceSizeInfo.textContent = `Obszar roboczy: ${config.workspaceSize.width}x${config.workspaceSize.height}px`;
+            }
         }
 
         state.canvas.renderAll();
@@ -340,7 +409,7 @@ const EventHandlers = {
             if (e.ctrlKey || e.metaKey) {
                 if (e.key === 'c' && state.selectedElements.length > 0) {
                     e.preventDefault();
-                    const validElements = state.selectedElements.filter(el => el.data && (el.data.type === 'opona' || el.data.type === 'felga' || el.data.type === 'marka'));
+                    const validElements = state.selectedElements.filter(el => el.data && (el.data.type === 'opona' || el.data.type === 'felga' || el.data.type === 'custom' || el.data.type === 'marka'));
                     if (validElements.length > 0) {
                         ImageManager.copyElement(validElements);
                     }
@@ -350,6 +419,8 @@ const EventHandlers = {
                         ImageManager.pasteElement('opona');
                     } else if (state.lastCopiedType === 'felga' && state.copiedFelga) {
                         ImageManager.pasteElement('felga');
+                    } else if (state.lastCopiedType === 'custom' && state.copiedCustom) {
+                        ImageManager.pasteElement('custom');
                     } else if (state.lastCopiedType === 'marka' && state.copiedMarka) {
                         ImageManager.pasteElement('marka');
                     } else if (state.lastCopiedType === 'group' && state.copiedGroup) {
@@ -450,6 +521,10 @@ const EventHandlers = {
             Templates.applySelectedTemplate();
         });
 
+        document.getElementById('refreshTemplateBtn').addEventListener('click', function () {
+            Templates.refreshCurrentTemplate();
+        });
+
         document.getElementById('loadTemplateInput').addEventListener('change', function (e) {
             const file = e.target.files[0];
             Templates.loadTemplate(file);
@@ -486,7 +561,7 @@ const EventHandlers = {
 
         const workspaceSizeInfo = document.querySelector('.workspace-size-info');
         if (workspaceSizeInfo) {
-            workspaceSizeInfo.textContent = `${config.workspaceSize.width}x${config.workspaceSize.height}px`;
+            workspaceSizeInfo.textContent = 'Obszar roboczy: 1000x600px';
         }
 
         setTimeout(() => {

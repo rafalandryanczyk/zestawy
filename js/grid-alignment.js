@@ -618,6 +618,39 @@ const GridAlignment = {
         }
     },
 
+    constrainBrandToCanvas() {
+        if (!state.markaImg) return;
+
+        const objBounds = state.markaImg.getBoundingRect();
+        const canvasWidth = state.canvas.width;
+        const canvasHeight = state.canvas.height;
+
+        let newLeft = state.markaImg.left;
+        let newTop = state.markaImg.top;
+
+        if (objBounds.left < 0) {
+            newLeft = state.markaImg.left - objBounds.left;
+        }
+        if (objBounds.top < 0) {
+            newTop = state.markaImg.top - objBounds.top;
+        }
+        if (objBounds.left + objBounds.width > canvasWidth) {
+            newLeft = state.markaImg.left - (objBounds.left + objBounds.width - canvasWidth);
+        }
+        if (objBounds.top + objBounds.height > canvasHeight) {
+            newTop = state.markaImg.top - (objBounds.top + objBounds.height - canvasHeight);
+        }
+
+        if (newLeft !== state.markaImg.left || newTop !== state.markaImg.top) {
+            state.markaImg.set({
+                left: newLeft,
+                top: newTop
+            });
+            state.markaImg.setCoords();
+            state.canvas.renderAll();
+        }
+    },
+
     createGridOverlay() {
         if (state.gridOverlay) {
             state.canvas.remove(state.gridOverlay);

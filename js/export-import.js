@@ -4,9 +4,10 @@ const ExportImport = {
 
         const hasOpony = state.canvas.getObjects().some(obj => obj.data && obj.data.type === 'opona');
         const hasFelgi = state.canvas.getObjects().some(obj => obj.data && obj.data.type === 'felga');
+        const hasCustom = state.canvas.getObjects().some(obj => obj.data && obj.data.type === 'custom');
 
-        if (!hasOpony || !hasFelgi) {
-            alert('Aby zapisać obraz, dodaj przynajmniej jedną oponę i jedną felgę.');
+        if (!hasOpony && !hasFelgi && !hasCustom) {
+            alert('Aby zapisać obraz, dodaj przynajmniej jeden element (opona, felga lub dowolny obrazek).');
             return;
         }
 
@@ -15,8 +16,25 @@ const ExportImport = {
         const exportWidthInput = document.getElementById('exportWidth');
         const exportHeightInput = document.getElementById('exportHeight');
 
-        let targetW, targetH;
-        if (sizeSelect && sizeSelect.value === 'custom') {
+        let targetW, targetH, exportBounds = null;
+
+        if (sizeSelect && sizeSelect.value === 'auto') {
+            exportBounds = EventHandlers.calculateElementsBounds();
+            const autoMarginInput = document.getElementById('autoMargin');
+            const autoSquareInput = document.getElementById('autoSquare');
+
+            const margin = parseInt(autoMarginInput?.value || '20', 10);
+            const forceSquare = autoSquareInput?.checked || false;
+
+            targetW = Math.max(100, exportBounds.maxX - exportBounds.minX + (margin * 2));
+            targetH = Math.max(100, exportBounds.maxY - exportBounds.minY + (margin * 2));
+
+            if (forceSquare) {
+                const maxDimension = Math.max(targetW, targetH);
+                targetW = maxDimension;
+                targetH = maxDimension;
+            }
+        } else if (sizeSelect && sizeSelect.value === 'custom') {
             targetW = Math.max(1, parseInt(exportWidthInput && exportWidthInput.value ? exportWidthInput.value : '1000', 10));
             targetH = Math.max(1, parseInt(exportHeightInput && exportHeightInput.value ? exportHeightInput.value : '600', 10));
         } else if (sizeSelect && sizeSelect.value === '1000x600') {
@@ -42,17 +60,48 @@ const ExportImport = {
         }
         objectsToExport.forEach(obj => state.canvas.add(obj));
 
-        const largeDataURL = state.canvas.toDataURL({
+        let exportOptions = {
             format: 'png',
             quality: 1.0,
             multiplier: combinedMult,
-            left: config.exportMargin.left,
-            top: config.exportMargin.top,
-            width: config.exportSize.width,
-            height: config.exportSize.height,
             enableRetinaScaling: false,
             withoutTransform: false
-        });
+        };
+
+        if (sizeSelect && sizeSelect.value === 'auto' && exportBounds) {
+            const autoMarginInput = document.getElementById('autoMargin');
+            const autoSquareInput = document.getElementById('autoSquare');
+            const margin = parseInt(autoMarginInput?.value || '20', 10);
+            const forceSquare = autoSquareInput?.checked || false;
+
+            let cropLeft = exportBounds.minX - margin;
+            let cropTop = exportBounds.minY - margin;
+            let cropWidth = exportBounds.maxX - exportBounds.minX + (margin * 2);
+            let cropHeight = exportBounds.maxY - exportBounds.minY + (margin * 2);
+
+            if (forceSquare) {
+                const maxDimension = Math.max(cropWidth, cropHeight);
+                const widthDiff = maxDimension - cropWidth;
+                const heightDiff = maxDimension - cropHeight;
+
+                cropLeft -= widthDiff / 2;
+                cropTop -= heightDiff / 2;
+                cropWidth = maxDimension;
+                cropHeight = maxDimension;
+            }
+
+            exportOptions.left = cropLeft;
+            exportOptions.top = cropTop;
+            exportOptions.width = cropWidth;
+            exportOptions.height = cropHeight;
+        } else {
+            exportOptions.left = config.exportMargin.left;
+            exportOptions.top = config.exportMargin.top;
+            exportOptions.width = config.exportSize.width;
+            exportOptions.height = config.exportSize.height;
+        }
+
+        const largeDataURL = state.canvas.toDataURL(exportOptions);
 
         state.canvas.clear();
         if (originalBackground) {
@@ -98,7 +147,12 @@ const ExportImport = {
             const finalURL = out.toDataURL('image/png');
             const link = document.createElement('a');
             link.href = finalURL;
-            link.download = 'zestaw-felga-opona-' + targetW + 'x' + targetH + '.png';
+
+            let filename = 'zestaw-felga-opona-' + targetW + 'x' + targetH;
+            if (sizeSelect && sizeSelect.value === 'auto') {
+                filename += '-auto';
+            }
+            link.download = filename + '.png';
             link.click();
         };
         tmpImg.src = largeDataURL;
@@ -249,8 +303,72 @@ const ExportImport = {
                 state.canvas.bringToFront(state.markaImg);
                 state.canvas.setActiveObject(state.markaImg);
                 ElementManager.onElementAdded('marka', null);
+                GridAlignment.constrainBrandToCanvas();
+
+                const markaManager = document.getElementById('markaManager');
+                if (markaManager) {
+                    markaManager.style.display = 'block';
+                }
+
                 state.canvas.renderAll();
             });
+        });
+
+        document.getElementById('customImagesInput').addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            const availableSlots = [];
+            for (let i = 0; i < state.customImgs.length; i++) {
+                if (state.customImgs[i] === null) {
+                    availableSlots.push(i);
+                }
+            }
+
+            if (files.length > availableSlots.length) {
+                alert(`Można dodać maksymalnie ${availableSlots.length} kolejnych dowolnych obrazków. Wybrano: ${files.length}. Dostępne miejsca: ${availableSlots.length}`);
+                return;
+            }
+
+            const uploadCard = e.target.closest('.upload-card');
+            const statusElement = document.getElementById('customImagesStatus');
+            const countElement = document.getElementById('customImagesCount');
+
+            uploadCard.classList.add('has-file');
+            statusElement.style.opacity = '1';
+            countElement.textContent = `Wybrano: ${files.length} obrazków`;
+
+            files.forEach((file, fileIndex) => {
+                const slotIndex = availableSlots[fileIndex];
+                ImageManager.loadImage(file, function (img) {
+                    state.customImgs[slotIndex] = img;
+                    state.customImgs[slotIndex].set({
+                        selectable: true,
+                        hasControls: true,
+                        hasBorders: true,
+                        data: { type: 'custom', index: slotIndex }
+                    });
+                    const customSize = 200;
+                    const scale = customSize / Math.max(img.width, img.height);
+                    state.customImgs[slotIndex].set({
+                        scaleX: scale,
+                        scaleY: scale
+                    });
+                    state.customSizes[slotIndex] = customSize;
+                    state.customImgs[slotIndex].set({
+                        left: config.exportMargin.left + config.exportSize.width / 2 - state.customImgs[slotIndex].getScaledWidth() / 2,
+                        top: config.exportMargin.top + config.exportSize.height / 2 - state.customImgs[slotIndex].getScaledHeight() / 2
+                    });
+                    state.canvas.add(state.customImgs[slotIndex]);
+                    state.canvas.bringToFront(state.customImgs[slotIndex]);
+                    state.canvas.setActiveObject(state.customImgs[slotIndex]);
+                    ElementManager.onElementAdded('custom', slotIndex);
+
+                    state.canvas.renderAll();
+                });
+            });
+
+            e.target.value = '';
         });
     }
 };

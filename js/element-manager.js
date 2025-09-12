@@ -36,6 +36,19 @@ const ElementManager = {
         }
     },
 
+    updateCustomImageVisibility() {
+        for (let i = 0; i < state.customImgs.length; i++) {
+            const customItem = document.querySelector(`.custom-item[data-index="${i}"]`);
+            if (customItem) {
+                if (state.customImgs[i]) {
+                    customItem.style.display = 'block';
+                } else {
+                    customItem.style.display = 'none';
+                }
+            }
+        }
+    },
+
     createTireItem(index) {
         const tireItem = document.createElement('div');
         tireItem.className = 'tire-item';
@@ -78,6 +91,27 @@ const ElementManager = {
         return rimItem;
     },
 
+    createCustomItem(index) {
+        const customItem = document.createElement('div');
+        customItem.className = 'custom-item';
+        customItem.setAttribute('data-index', index);
+        customItem.style.display = 'none';
+
+        customItem.innerHTML = `
+            <div class="d-flex align-items-center mb-2">
+                <span class="custom-label fw-semibold me-3">Obrazek ${index + 1}</span>
+                <input type="number" class="form-control form-control-sm me-2 custom-size"
+                    placeholder="200" min="50" max="1000" step="1" value="200"
+                    style="max-width: 120px;">
+                <button class="btn btn-outline-danger btn-sm custom-remove">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+
+        return customItem;
+    },
+
     ensureTireItemsExist() {
         const oponyManager = document.getElementById('oponyManager');
         if (!oponyManager) return;
@@ -102,6 +136,20 @@ const ElementManager = {
                 rimItem = this.createRimItem(i);
                 felgiManager.appendChild(rimItem);
                 this.setupRimItemEvents(rimItem, i);
+            }
+        }
+    },
+
+    ensureCustomItemsExist() {
+        const customImagesManager = document.getElementById('customImagesManager');
+        if (!customImagesManager) return;
+
+        for (let i = 0; i < state.customImgs.length; i++) {
+            let customItem = document.querySelector(`.custom-item[data-index="${i}"]`);
+            if (!customItem) {
+                customItem = this.createCustomItem(i);
+                customImagesManager.appendChild(customItem);
+                this.setupCustomItemEvents(customItem, i);
             }
         }
     },
@@ -162,6 +210,33 @@ const ElementManager = {
         }
     },
 
+    setupCustomItemEvents(customItem, index) {
+        const sizeInput = customItem.querySelector('.custom-size');
+        const removeButton = customItem.querySelector('.custom-remove');
+
+        if (sizeInput) {
+            sizeInput.addEventListener('input', (e) => {
+                const pixelSize = parseInt(e.target.value) || 200;
+                state.customSizes[index] = pixelSize;
+                this.updateElementSize('custom', index, pixelSize);
+            });
+
+            sizeInput.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+            });
+
+            sizeInput.addEventListener('keyup', (e) => {
+                e.stopPropagation();
+            });
+        }
+
+        if (removeButton) {
+            removeButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.removeElement('custom', index);
+            });
+        }
+    },
 
     getCurrentElementSize(element) {
         if (!element) return 0;
@@ -174,8 +249,12 @@ const ElementManager = {
         let element;
         if (elementType === 'marka') {
             element = state.markaImg;
-        } else {
-            element = elementType === 'opona' ? state.oponyImgs[index] : state.felgiImgs[index];
+        } else if (elementType === 'opona') {
+            element = state.oponyImgs[index];
+        } else if (elementType === 'felga') {
+            element = state.felgiImgs[index];
+        } else if (elementType === 'custom') {
+            element = state.customImgs[index];
         }
 
         if (element && pixelSize > 0) {
@@ -195,11 +274,15 @@ const ElementManager = {
         if (elementType === 'marka') {
             element = state.markaImg;
             inputSelector = '#brandSize';
-        } else {
-            element = elementType === 'opona' ? state.oponyImgs[index] : state.felgiImgs[index];
-            inputSelector = elementType === 'opona' ?
-                `.tire-item[data-index="${index}"] .tire-size` :
-                `.rim-item[data-index="${index}"] .rim-size`;
+        } else if (elementType === 'opona') {
+            element = state.oponyImgs[index];
+            inputSelector = `.tire-item[data-index="${index}"] .tire-size`;
+        } else if (elementType === 'felga') {
+            element = state.felgiImgs[index];
+            inputSelector = `.rim-item[data-index="${index}"] .rim-size`;
+        } else if (elementType === 'custom') {
+            element = state.customImgs[index];
+            inputSelector = `.custom-item[data-index="${index}"] .custom-size`;
         }
 
         if (element) {
@@ -213,6 +296,8 @@ const ElementManager = {
                 state.tireSizes[index] = currentSize;
             } else if (elementType === 'felga') {
                 state.rimSizes[index] = currentSize;
+            } else if (elementType === 'custom') {
+                state.customSizes[index] = currentSize;
             } else if (elementType === 'marka') {
                 state.brandSize = currentSize;
             }
@@ -220,7 +305,15 @@ const ElementManager = {
     },
 
     removeElement(elementType, index) {
-        const element = elementType === 'opona' ? state.oponyImgs[index] : state.felgiImgs[index];
+        let element;
+        if (elementType === 'opona') {
+            element = state.oponyImgs[index];
+        } else if (elementType === 'felga') {
+            element = state.felgiImgs[index];
+        } else if (elementType === 'custom') {
+            element = state.customImgs[index];
+        }
+
         if (element) {
             state.canvas.remove(element);
 
@@ -232,13 +325,17 @@ const ElementManager = {
             if (elementType === 'opona') {
                 state.oponyImgs[index] = null;
                 state.tireSizes[index] = 300;
-            } else {
+            } else if (elementType === 'felga') {
                 state.felgiImgs[index] = null;
                 state.rimSizes[index] = 200;
+            } else if (elementType === 'custom') {
+                state.customImgs[index] = null;
+                state.customSizes[index] = 200;
             }
 
             this.updateTireItemVisibility();
             this.updateRimItemVisibility();
+            this.updateCustomImageVisibility();
             state.canvas.renderAll();
         }
     },
@@ -246,6 +343,7 @@ const ElementManager = {
     setupEventHandlers() {
         this.ensureTireItemsExist();
         this.ensureRimItemsExist();
+        this.ensureCustomItemsExist();
 
         const brandSizeInput = document.getElementById('brandSize');
         if (brandSizeInput) {
@@ -253,6 +351,7 @@ const ElementManager = {
                 const pixelSize = parseInt(e.target.value) || 100;
                 state.brandSize = pixelSize;
                 this.updateElementSize('marka', null, pixelSize);
+                GridAlignment.constrainBrandToCanvas();
             });
 
             brandSizeInput.addEventListener('keydown', (e) => {
@@ -269,8 +368,10 @@ const ElementManager = {
     onElementAdded(elementType, index) {
         this.ensureTireItemsExist();
         this.ensureRimItemsExist();
+        this.ensureCustomItemsExist();
         this.updateTireItemVisibility();
         this.updateRimItemVisibility();
+        this.updateCustomImageVisibility();
         this.updateBrandVisibility();
 
         setTimeout(() => {
@@ -287,7 +388,7 @@ const ElementManager = {
         const elementType = element.data.type;
         const index = element.data.index;
 
-        if ((elementType === 'opona' || elementType === 'felga') && index !== undefined) {
+        if ((elementType === 'opona' || elementType === 'felga' || elementType === 'custom') && index !== undefined) {
             setTimeout(() => {
                 this.updateInputValue(elementType, index);
             }, 10);

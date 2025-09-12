@@ -48,6 +48,7 @@ const ImageManager = {
     updateArraysFromCanvas() {
         state.oponyImgs.fill(null);
         state.felgiImgs.fill(null);
+        state.customImgs.fill(null);
         state.markaImg = null;
 
         state.canvas.getObjects().forEach(obj => {
@@ -56,6 +57,8 @@ const ImageManager = {
                     state.oponyImgs[obj.data.index] = obj;
                 } else if (obj.data.type === 'felga' && obj.data.index >= 0 && obj.data.index < state.felgiImgs.length) {
                     state.felgiImgs[obj.data.index] = obj;
+                } else if (obj.data.type === 'custom' && obj.data.index >= 0 && obj.data.index < state.customImgs.length) {
+                    state.customImgs[obj.data.index] = obj;
                 } else if (obj.data.type === 'marka') {
                     state.markaImg = obj;
                 }
@@ -99,6 +102,9 @@ const ImageManager = {
             } else if (element.data.type === 'felga') {
                 state.copiedFelga = elementData;
                 state.lastCopiedType = 'felga';
+            } else if (element.data.type === 'custom') {
+                state.copiedCustom = elementData;
+                state.lastCopiedType = 'custom';
             } else if (element.data.type === 'marka') {
                 state.copiedMarka = elementData;
                 state.lastCopiedType = 'marka';
@@ -174,6 +180,8 @@ const ImageManager = {
             message = 'Opona została skopiowana do schowka';
         } else if (type === 'felga') {
             message = 'Felga została skopiowana do schowka';
+        } else if (type === 'custom') {
+            message = 'Dowolny obrazek został skopiowany do schowka';
         } else if (type === 'marka') {
             message = 'Marka została skopiowana do schowka';
         } else if (type === 'group') {
@@ -195,6 +203,8 @@ const ImageManager = {
                 elementData = state.copiedOpona;
             } else if (type === 'felga' && state.copiedFelga) {
                 elementData = state.copiedFelga;
+            } else if (type === 'custom' && state.copiedCustom) {
+                elementData = state.copiedCustom;
             } else if (type === 'marka' && state.copiedMarka) {
                 elementData = state.copiedMarka;
             } else {
@@ -214,7 +224,15 @@ const ImageManager = {
                 } else {
                     const newIndex = ImageManager.findNextAvailableIndex(type);
                     if (newIndex === -1) {
-                        alert(`Nie można dodać więcej ${type === 'opona' ? 'opon' : 'felg'}. Osiągnięto maksymalny limit.`);
+                        let message;
+                        if (type === 'opona') {
+                            message = 'Nie można dodać więcej opon. Osiągnięto maksymalny limit.';
+                        } else if (type === 'felga') {
+                            message = 'Nie można dodać więcej felg. Osiągnięto maksymalny limit.';
+                        } else if (type === 'custom') {
+                            message = 'Nie można dodać więcej dowolnych obrazków. Osiągnięto maksymalny limit.';
+                        }
+                        alert(message);
                         return;
                     }
                 }
@@ -238,6 +256,7 @@ const ImageManager = {
                     state.canvas.add(img);
                     state.canvas.bringToFront(img);
                     ElementManager.onElementAdded(type, null);
+                    GridAlignment.constrainBrandToCanvas();
                 } else {
                     const newIndex = ImageManager.findNextAvailableIndex(type);
                     img.set({
@@ -257,8 +276,11 @@ const ImageManager = {
                     if (type === 'opona') {
                         state.oponyImgs[newIndex] = img;
                         state.canvas.sendToBack(img);
-                    } else {
+                    } else if (type === 'felga') {
                         state.felgiImgs[newIndex] = img;
+                        state.canvas.bringToFront(img);
+                    } else if (type === 'custom') {
+                        state.customImgs[newIndex] = img;
                         state.canvas.bringToFront(img);
                     }
 
@@ -283,7 +305,15 @@ const ImageManager = {
             fabric.Image.fromURL(elementData.src, function (img) {
                 const newIndex = ImageManager.findNextAvailableIndex(elementData.type);
                 if (newIndex === -1) {
-                    console.log(`Nie można dodać więcej ${elementData.type === 'opona' ? 'opon' : 'felg'}. Osiągnięto maksymalny limit.`);
+                    let message;
+                    if (elementData.type === 'opona') {
+                        message = 'opon';
+                    } else if (elementData.type === 'felga') {
+                        message = 'felg';
+                    } else if (elementData.type === 'custom') {
+                        message = 'dowolnych obrazków';
+                    }
+                    console.log(`Nie można dodać więcej ${message}. Osiągnięto maksymalny limit.`);
                     return;
                 }
 
@@ -306,8 +336,11 @@ const ImageManager = {
                 if (elementData.type === 'opona') {
                     state.oponyImgs[newIndex] = img;
                     state.canvas.sendToBack(img);
-                } else {
+                } else if (elementData.type === 'felga') {
                     state.felgiImgs[newIndex] = img;
+                    state.canvas.bringToFront(img);
+                } else if (elementData.type === 'custom') {
+                    state.customImgs[newIndex] = img;
                     state.canvas.bringToFront(img);
                 }
 
@@ -327,7 +360,17 @@ const ImageManager = {
     },
 
     findNextAvailableIndex(type) {
-        const array = type === 'opona' ? state.oponyImgs : state.felgiImgs;
+        let array;
+        if (type === 'opona') {
+            array = state.oponyImgs;
+        } else if (type === 'felga') {
+            array = state.felgiImgs;
+        } else if (type === 'custom') {
+            array = state.customImgs;
+        } else {
+            return -1;
+        }
+
         for (let i = 0; i < array.length; i++) {
             if (array[i] === null) {
                 return i;
@@ -357,6 +400,9 @@ const ImageManager = {
             } else if (elementType === 'felga' && elementIndex !== null) {
                 state.felgiImgs[elementIndex] = null;
                 state.rimSizes[elementIndex] = 200;
+            } else if (elementType === 'custom' && elementIndex !== null) {
+                state.customImgs[elementIndex] = null;
+                state.customSizes[elementIndex] = 200;
             } else if (elementType === 'marka') {
                 state.markaImg = null;
                 state.brandSize = 100;
@@ -368,6 +414,7 @@ const ImageManager = {
         state.selectedElements = [];
         ElementManager.updateTireItemVisibility();
         ElementManager.updateRimItemVisibility();
+        ElementManager.updateCustomImageVisibility();
         ElementManager.updateBrandVisibility();
         GridAlignment.clearAlignmentLines();
         state.canvas.renderAll();
